@@ -66,7 +66,9 @@ class NormalizedQuestionSet:
     subject: str
     topics: str
     is_live: bool
-    source_exam_id: int
+    # Live MCQ listing field `paid`: "0" means free, any other value is paid.
+    is_free: bool = False
+    source_exam_id: int = 0
     questions: list[NormalizedQuestion] = field(default_factory=list)
 
 
@@ -97,6 +99,8 @@ def normalize_question_set(
     duration_ms = payload.get("exam_time") or payload.get("omr_time")
     duration_minutes = int(int(duration_ms) / 60000) if duration_ms else int(exam_stub_raw.get("exam_time") or 0)
     topics = exam_stub_raw.get("topics", "")
+    raw_paid = str(exam_stub_raw.get("paid", "0")).strip()
+    is_free = raw_paid in {"0", "false", "False", ""}
 
     all_questions: list[dict] = []
     for group_questions in question_groups.values():
@@ -110,6 +114,7 @@ def normalize_question_set(
         subject=title.strip(),
         topics=topics,
         is_live=is_live,
+        is_free=is_free,
         source_exam_id=exam_id,
     )
 

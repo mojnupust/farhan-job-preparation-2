@@ -7,6 +7,7 @@ import type {
   CreateQuestionSetInput,
   ExamAttemptDto,
   ExamQuestionDto,
+  FreeTierStatusDto,
   MarksheetDto,
   PublicQuestionDto,
   QuestionDto,
@@ -73,6 +74,10 @@ export interface QuestionSetRepository {
   // Free tier
   countUserNonFreeAttempts(userId: string, isLive: boolean): Promise<number>;
   hasActivePackage(userId: string): Promise<boolean>;
+  /** New-user trial state (5 paid sets free, live + archive combined). */
+  getFreeTierStatus(userId: string): Promise<FreeTierStatusDto>;
+  /** Atomically consume one free paid-set slot. Returns false when the limit is reached. */
+  consumeFreePaidSet(userId: string, limit: number): Promise<boolean>;
 
   // App settings
   getAppSettings(): Promise<AppSettingsDto>;

@@ -14,6 +14,13 @@ export interface QuestionSetDto {
   isLive: boolean;
   isActive: boolean;
   createdAt: Date;
+  /** Number of questions in this set (for the member-facing details view). */
+  questionCount?: number;
+  /** Whether the current user may start/see this set. Always true for public responses to free sets. */
+  canAccess?: boolean;
+  /** True when a member must buy a package to open a paid set. */
+  isLocked?: boolean;
+  lockReason?: 'NEEDS_SUBSCRIPTION' | 'FREE_LIMIT_REACHED';
 }
 
 export interface CreateQuestionSetInput {
@@ -260,9 +267,23 @@ export interface QuestionStatsDto {
 export interface AppSettingsDto {
   freeLiveLimit: number;
   freeArchiveLimit: number;
+  freePaidSetLimit: number;
+  newUserWindowDays: number;
 }
 
 export interface UpdateAppSettingsInput {
   freeLiveLimit?: number;
   freeArchiveLimit?: number;
+  freePaidSetLimit?: number;
+  newUserWindowDays?: number;
+}
+
+/** Member-readable state of the new-user free trial (no admin endpoint needed). */
+export interface FreeTierStatusDto {
+  isNewUser: boolean;
+  limit: number;
+  used: number;
+  remaining: number;
+  hasActivePackage: boolean;
+  eligibleForFreeTrial: boolean;
 }

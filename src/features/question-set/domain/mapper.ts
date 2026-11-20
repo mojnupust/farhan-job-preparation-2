@@ -2,8 +2,11 @@ import type { Question, QuestionSet } from '@prisma/client';
 
 import type { ExamQuestionDto, QuestionDto, QuestionSetDto } from './types.js';
 
+type QuestionSetWithCount = QuestionSet & { _count?: { questions: number } };
+
 export const questionSetMapper = {
-  toDto(entity: QuestionSet): QuestionSetDto {
+  toDto(entity: QuestionSetWithCount): QuestionSetDto {
+    const isFree = entity.isFree;
     return {
       id: entity.id,
       subExamCategoryId: entity.subExamCategoryId,
@@ -16,10 +19,14 @@ export const questionSetMapper = {
       sourceMaterial: entity.sourceMaterial,
       markPerQuestion: entity.markPerQuestion,
       negativeMark: entity.negativeMark,
-      isFree: entity.isFree,
+      isFree,
       isLive: entity.isLive,
       isActive: entity.isActive,
       createdAt: entity.createdAt,
+      questionCount: entity._count?.questions ?? 0,
+      // Default public state; member endpoints replace these with real access state.
+      canAccess: isFree,
+      isLocked: !isFree,
     };
   },
 };

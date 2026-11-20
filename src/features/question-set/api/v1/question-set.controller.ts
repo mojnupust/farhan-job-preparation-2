@@ -36,8 +36,14 @@ export class QuestionSetController {
   }
 
   async getById(req: Request, res: Response): Promise<void> {
-    const set = await this.service.getById(req.params.id!);
+    const set = await this.service.getById(req.params.id!, req.userId);
     res.status(HttpStatus.OK).json({ data: set });
+  }
+
+  /** Member-readable free-trial state (5 paid sets free for new users). */
+  async getFreeTierStatus(req: Request, res: Response): Promise<void> {
+    const data = await this.service.getFreeTierStatus(req.userId!);
+    res.status(HttpStatus.OK).json({ data });
   }
 
   async create(req: Request, res: Response): Promise<void> {

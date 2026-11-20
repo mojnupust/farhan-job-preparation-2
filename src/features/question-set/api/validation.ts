@@ -77,6 +77,8 @@ export const startExamSchema = z.object({
 export const updateAppSettingsSchema = z.object({
   freeLiveLimit: z.number().int().min(0).optional(),
   freeArchiveLimit: z.number().int().min(0).optional(),
+  freePaidSetLimit: z.number().int().min(0).optional(),
+  newUserWindowDays: z.number().int().min(0).optional(),
 });
 
 const bulkQuestionItem = z.object({

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import type { AwilixContainer } from 'awilix';
 import { Router } from 'express';
 
@@ -194,6 +194,13 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
     asyncHandler((req, res) => controller.getUserAttempt(req, res)),
   );
 
+  // Auth: Free-tier status for the member dashboard (must precede /:id).
+  router.get(
+    '/free-tier-status',
+    authenticate,
+    asyncHandler((req, res) => controller.getFreeTierStatus(req, res)),
+  );
+
   // --- Question CRUD (admin) ---
 
   // Admin: Get questions for a question set
@@ -273,12 +280,13 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
 
   // --- Exam flow ---
 
-  // Auth: Get exam questions (hides answers)
+  // Auth: Get exam questions (hides answers). Access is checked BEFORE the shared cache.
   router.get(
     '/exam-questions/:questionSetId',
     authenticate,
     asyncHandler(async (req, res) => {
       const questionSetId = req.params.questionSetId!;
+      await service.assertCanAccessSet(req.userId!, questionSetId);
       const data = await cacheService.getOrSet(
         `question-sets:exam-questions:${questionSetId}`,
         () => service.getExamQuestions(questionSetId),
@@ -352,11 +360,25 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
       const userId = req.userId!;
       const take = Math.min(parseInt(limit ?? '50', 10), 100);
 
-      const where: Record<string, unknown> = {};
-      if (subject) where['subject'] = subject;
-      if (topic) where['topic'] = topic;
+      const where: Prisma.QuestionWhereInput = {};
+      if (subject) where.subject = subject;
+      if (topic) where.topic = topic;
 
-      const cursorClause = cursor ? { cursor: { id: cursor }, skip: 1 } : {};
+      // Topic practice must not expose answers from locked paid sets.
+      const status = await service.getFreeTierStatus(userId);
+      if (!status.hasActivePackage) {
+        const attempted = await prisma.examAttempt.findMany({
+          where: { userId },
+          select: { questionSetId: true },
+        });
+        where.questionSet = {
+          OR: [{ isFree: true }, { id: { in: attempted.map((a) => a.questionSetId) } }],
+        };
+      }
+
+      const cursorClause: Pick<Prisma.QuestionFindManyArgs, 'cursor' | 'skip'> = cursor
+        ? { cursor: { id: cursor }, skip: 1 }
+        : {};
 
       const questions = await prisma.question.findMany({
         where,

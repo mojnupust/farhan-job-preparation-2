@@ -1,4 +1,8 @@
-import { BadRequestError, NotFoundError } from '../../../shared/errors/http-errors.js';
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+} from '../../../shared/errors/http-errors.js';
 
 import type { QuestionSetRepository } from './repository.contract.js';
 import type {
@@ -10,6 +14,7 @@ import type {
     CreateQuestionSetInput,
     ExamAttemptDto,
     ExamQuestionDto,
+    FreeTierStatusDto,
     MarksheetDto,
     PublicQuestionDto,
     QuestionDto,
@@ -36,12 +41,46 @@ export class QuestionSetService {
     return this.repository.findAllBySubCategoryId(subCategoryId, isLive);
   }
 
-  async getById(id: string): Promise<QuestionSetDto> {
+  async getById(id: string, userId?: string): Promise<QuestionSetDto> {
     const set = await this.repository.findById(id);
     if (!set) {
       throw new NotFoundError('Question set not found');
     }
-    return set;
+    return userId ? this.withAccessState(set, userId) : set;
+  }
+
+  /**
+   * Single source of truth for the new-user trial: 5 paid sets are free.
+   * Free sets and active packages always pass; the 5 slots are shared by live + archive sets.
+   */
+  async getFreeTierStatus(userId: string): Promise<FreeTierStatusDto> {
+    return this.repository.getFreeTierStatus(userId);
+  }
+
+  private async withAccessState(set: QuestionSetDto, userId: string): Promise<QuestionSetDto> {
+    if (set.isFree) {
+      return { ...set, canAccess: true, isLocked: false };
+    }
+    const status = await this.getFreeTierStatus(userId);
+    if (status.hasActivePackage || status.eligibleForFreeTrial) {
+      return { ...set, canAccess: true, isLocked: false };
+    }
+    return {
+      ...set,
+      canAccess: false,
+      isLocked: true,
+      lockReason: 'FREE_LIMIT_REACHED',
+    };
+  }
+
+  /** Enforce access before handing out any question content. */
+  async assertCanAccessSet(userId: string, questionSetId: string): Promise<void> {
+    const set = await this.getById(questionSetId, userId);
+    if (set.isLocked) {
+      throw new ForbiddenError(
+        'আপনি এই প্রশ্নসেটে প্রবেশ করতে পারবেন না। নতুন ব্যবহারকারী হিসেবে ৫টি পেইড প্রশ্নসেট ফ্রিতে দেওয়া যায়। আরো জন্য প্যাকেজ কিনুন।',
+      );
+    }
   }
 
   async create(input: CreateQuestionSetInput): Promise<QuestionSetDto> {
@@ -156,8 +195,9 @@ export class QuestionSetService {
 
   // --- Exam flow ---
 
-  async getExamQuestions(questionSetId: string): Promise<ExamQuestionDto[]> {
-    await this.getById(questionSetId);
+  async getExamQuestions(questionSetId: string, userId?: string): Promise<ExamQuestionDto[]> {
+    if (userId) await this.assertCanAccessSet(userId, questionSetId);
+    else await this.getById(questionSetId);
     return this.repository.getExamQuestions(questionSetId);
   }
 
@@ -175,17 +215,20 @@ export class QuestionSetService {
       return this.repository.getExamAttempt(existing.id) as Promise<ExamAttemptDto>;
     }
 
-    // Free question sets are always accessible
+    // Free sets are always open. Paid sets: new users get 5 free in total (live + archive),
+    // subscribers bypass the trial entirely.
     if (!set.isFree) {
-      // Users with active package bypass free tier limits
-      const hasPkg = await this.repository.hasActivePackage(userId);
-      if (!hasPkg) {
-        const settings = await this.repository.getAppSettings();
-        const limit = set.isLive ? settings.freeLiveLimit : settings.freeArchiveLimit;
-        const count = await this.repository.countUserNonFreeAttempts(userId, set.isLive);
-        if (count >= limit) {
-          throw new BadRequestError(
-            `আপনি সর্বোচ্চ ${limit}টি ${set.isLive ? 'লাইভ' : 'আর্কাইভ'} পরীক্ষায় অংশ নিতে পারবেন। আরো পরীক্ষায় অংশ নিতে সাবস্ক্রিপশন নিন।`,
+      const status = await this.getFreeTierStatus(userId);
+      if (!status.hasActivePackage) {
+        if (!status.eligibleForFreeTrial) {
+          throw new ForbiddenError(
+            'আপনার ফ্রি ট্রায়াল শেষ হয়ে গেছে। আরো পরীক্ষায় অংশ নিতে প্যাকেজ কিনুন।',
+          );
+        }
+        const consumed = await this.repository.consumeFreePaidSet(userId, status.limit);
+        if (!consumed) {
+          throw new ForbiddenError(
+            'আপনার ফ্রি ট্রায়াল শেষ হয়ে গেছে। আরো পরীক্ষায় অংশ নিতে প্যাকেজ কিনুন।',
           );
         }
       }
@@ -239,6 +282,7 @@ export class QuestionSetService {
   }
 
   async getQuestionsForReview(questionSetId: string, userId: string): Promise<ReviewQuestionDto[]> {
+    await this.assertCanAccessSet(userId, questionSetId);
     return this.repository.getQuestionsForReview(questionSetId, userId);
   }
 

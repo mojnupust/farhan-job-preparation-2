@@ -11,6 +11,7 @@ import type {
   CreateQuestionSetInput,
   ExamAttemptDto,
   ExamQuestionDto,
+  FreeTierStatusDto,
   MarksheetDto,
   PublicQuestionDto,
   QuestionDto,
@@ -30,6 +31,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
   async findLiveBySubCategoryId(subCategoryId: string): Promise<QuestionSetDto | null> {
     const set = await this.prisma.questionSet.findFirst({
       where: { subExamCategoryId: subCategoryId, isLive: true, isActive: true },
+      include: { _count: { select: { questions: true } } },
     });
     return set ? questionSetMapper.toDto(set) : null;
   }
@@ -38,12 +40,16 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
     const sets = await this.prisma.questionSet.findMany({
       where: { subExamCategoryId: subCategoryId, isLive: false, isActive: true },
       orderBy: { date: 'desc' },
+      include: { _count: { select: { questions: true } } },
     });
     return sets.map(questionSetMapper.toDto);
   }
 
   async findById(id: string): Promise<QuestionSetDto | null> {
-    const set = await this.prisma.questionSet.findUnique({ where: { id } });
+    const set = await this.prisma.questionSet.findUnique({
+      where: { id },
+      include: { _count: { select: { questions: true } } },
+    });
     return set ? questionSetMapper.toDto(set) : null;
   }
 
@@ -54,6 +60,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
         ...(isLive !== undefined && { isLive }),
       },
       orderBy: { date: 'desc' },
+      include: { _count: { select: { questions: true } } },
     });
     return sets.map(questionSetMapper.toDto);
   }
@@ -671,9 +678,20 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
     const settings = await this.prisma.appSettings.upsert({
       where: { id: 'singleton' },
       update: {},
-      create: { id: 'singleton', freeLiveLimit: 3, freeArchiveLimit: 3 },
+      create: {
+        id: 'singleton',
+        freeLiveLimit: 3,
+        freeArchiveLimit: 3,
+        freePaidSetLimit: 5,
+        newUserWindowDays: 30,
+      },
     });
-    return { freeLiveLimit: settings.freeLiveLimit, freeArchiveLimit: settings.freeArchiveLimit };
+    return {
+      freeLiveLimit: settings.freeLiveLimit,
+      freeArchiveLimit: settings.freeArchiveLimit,
+      freePaidSetLimit: settings.freePaidSetLimit,
+      newUserWindowDays: settings.newUserWindowDays,
+    };
   }
 
   async updateAppSettings(input: UpdateAppSettingsInput): Promise<AppSettingsDto> {
@@ -682,14 +700,71 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
       update: {
         ...(input.freeLiveLimit !== undefined && { freeLiveLimit: input.freeLiveLimit }),
         ...(input.freeArchiveLimit !== undefined && { freeArchiveLimit: input.freeArchiveLimit }),
+        ...(input.freePaidSetLimit !== undefined && { freePaidSetLimit: input.freePaidSetLimit }),
+        ...(input.newUserWindowDays !== undefined && { newUserWindowDays: input.newUserWindowDays }),
       },
       create: {
         id: 'singleton',
         freeLiveLimit: input.freeLiveLimit ?? 3,
         freeArchiveLimit: input.freeArchiveLimit ?? 3,
+        freePaidSetLimit: input.freePaidSetLimit ?? 5,
+        newUserWindowDays: input.newUserWindowDays ?? 30,
       },
     });
-    return { freeLiveLimit: settings.freeLiveLimit, freeArchiveLimit: settings.freeArchiveLimit };
+    return {
+      freeLiveLimit: settings.freeLiveLimit,
+      freeArchiveLimit: settings.freeArchiveLimit,
+      freePaidSetLimit: settings.freePaidSetLimit,
+      newUserWindowDays: settings.newUserWindowDays,
+    };
+  }
+
+  async getFreeTierStatus(userId: string): Promise<FreeTierStatusDto> {
+    const [settings, user, hasActivePackage] = await Promise.all([
+      this.getAppSettings(),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { createdAt: true, freePaidSetUsed: true },
+      }),
+      this.hasActivePackage(userId),
+    ]);
+
+    if (!user) {
+      return {
+        isNewUser: false,
+        limit: settings.freePaidSetLimit,
+        used: 0,
+        remaining: 0,
+        hasActivePackage,
+        eligibleForFreeTrial: false,
+      };
+    }
+
+    // A user is "new" inside the signup window, or until they have ever bought a package.
+    const windowMs = settings.newUserWindowDays * 24 * 60 * 60 * 1000;
+    const isNewUser =
+      Date.now() - user.createdAt.getTime() <= windowMs ||
+      (await this.prisma.userPackage.count({ where: { userId } })) === 0;
+
+    const used = user.freePaidSetUsed;
+    const remaining = Math.max(0, settings.freePaidSetLimit - used);
+    return {
+      isNewUser,
+      limit: settings.freePaidSetLimit,
+      used,
+      remaining,
+      hasActivePackage,
+      eligibleForFreeTrial: isNewUser && remaining > 0,
+    };
+  }
+
+  async consumeFreePaidSet(userId: string, limit: number): Promise<boolean> {
+    // Conditional update: only succeeds while the user is under the limit.
+    const result = await this.prisma.user.updateMany({
+      where: { id: userId, freePaidSetUsed: { lt: limit } },
+      data: { freePaidSetUsed: { increment: 1 } },
+    });
+    return result.count === 1;
   }
 
   // --- Favorites ---

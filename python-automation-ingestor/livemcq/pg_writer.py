@@ -119,10 +119,10 @@ def upsert_question_set(conn, sub_exam_category_id: str, qset: NormalizedQuestio
                 """
                 UPDATE question_sets
                 SET total_marks = %s, duration = %s, subject = %s, topics = %s,
-                    is_live = %s, updated_at = now()
+                    is_live = %s, is_free = %s, updated_at = now()
                 WHERE id = %s
                 """,
-                (qset.total_marks, qset.duration_minutes, qset.subject, qset.topics, qset.is_live, qs_id),
+                (qset.total_marks, qset.duration_minutes, qset.subject, qset.topics, qset.is_live, qset.is_free, qs_id),
             )
         else:
             qs_id = new_id("qset")
@@ -131,7 +131,7 @@ def upsert_question_set(conn, sub_exam_category_id: str, qset: NormalizedQuestio
                 INSERT INTO question_sets
                     (id, sub_exam_category_id, title, date, total_marks, duration, subject,
                      topics, is_free, is_live, is_active, created_at, updated_at)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, false, %s, true, now(), now())
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, true, now(), now())
                 """,
                 (
                     qs_id,
@@ -142,6 +142,7 @@ def upsert_question_set(conn, sub_exam_category_id: str, qset: NormalizedQuestio
                     qset.duration_minutes,
                     qset.subject,
                     qset.topics,
+                    qset.is_free,
                     qset.is_live,
                 ),
             )

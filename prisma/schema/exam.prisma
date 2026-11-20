@@ -190,6 +190,10 @@ model AppSettings {
   id               String @id @default("singleton")
   freeLiveLimit    Int    @default(3) @map("free_live_limit")
   freeArchiveLimit Int    @default(3) @map("free_archive_limit")
+  // New-user trial: total paid sets (live + archive) available without a package.
+  freePaidSetLimit Int    @default(5) @map("free_paid_set_limit")
+  // A user is a "new user" while inside this window, or until they buy a package.
+  newUserWindowDays Int   @default(30) @map("new_user_window_days")
 
   @@map("app_settings")
 }

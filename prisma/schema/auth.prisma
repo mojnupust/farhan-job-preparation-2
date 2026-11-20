@@ -13,6 +13,8 @@ model User {
   photo     String?
   role      UserRole @default(USER)
   isActive  Boolean  @default(true)
+  // New-user trial: paid question sets that can be attempted for free.
+  freePaidSetUsed Int @default(0) @map("free_paid_set_used")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
