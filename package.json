@@ -36,7 +36,8 @@
     "db:apply-docx": "tsx --env-file=.env scripts/apply-docx-schema.ts",
     "smoke:broadcast": "tsx --env-file=.env scripts/smoke-broadcast-phase3.ts",
     "fonts:slides": "tsx scripts/download-slide-fonts.ts",
-    "db:backfill-topic-subTopic": "tsx --env-file=.env prisma/backfull-topic-subTopic-mistral.ts"
+    "db:backfill-topic-subTopic": "tsx --env-file=.env prisma/backfull-topic-subTopic-mistral.ts",
+    "db:seed-file-batch": "npx tsx --env-file=.env scripts/seed-seedfile-batch.ts"
   },
   "keywords": [
     "express",

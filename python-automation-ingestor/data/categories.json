@@ -1,0 +1,586 @@
+{
+  "_comment": "Auto-discovered from LiveMCQ home + main-subject tiles. subject_id is archive/activity id.",
+  "categories": [
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "ফ্রি সাপ্তাহিক মডেল টেস্ট",
+      "route": "archive-subject",
+      "subject_id": 32,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "ডেইলি কুইজ [১৪০ দিনের রুটিনের অংশ]",
+      "route": "archive-subject",
+      "subject_id": 44,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "১৪০ দিনে ৫২তম বিসিএস প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 14,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "১০০ দিনে বিসিএস প্রস্তুতি [বিষয়ভিত্তিক]",
+      "route": "archive-subject",
+      "subject_id": 16,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "গুরুত্বপূর্ণ টপিকের উপর পরীক্ষা - ১৩৫ মার্কস্‌ কাভার",
+      "route": "archive-subject",
+      "subject_id": 47,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "৫২তম বিসিএস ফাইনাল মডেল টেস্ট ও রিভিশন",
+      "route": "archive-subject",
+      "subject_id": 34,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "৫০ দিনে ৫০তম বিসিএস প্রস্তুতি [সমন্বিত] - Archived",
+      "route": "archive-subject",
+      "subject_id": 74,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "৪৫ দিনে ৫০তম বিসিএস প্রস্তুতি [বিষয়ভিত্তিক] - Archived",
+      "route": "archive-subject",
+      "subject_id": 77,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "২০ দিনে ৪৭তম বিসিএস রিভিশন - Archived",
+      "route": "archive-subject",
+      "subject_id": 144,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "৫২তম বিসিএস প্রস্তুতি",
+      "sub_category": "৪০ দিনে ৪৭তম বিসিএস প্রস্তুতি - Archived",
+      "route": "archive-subject",
+      "subject_id": 26,
+      "main_subject_id": 1
+    },
+    {
+      "exam_category": "নতুনদের বিসিএস প্রস্তুতি",
+      "sub_category": "ডেইলি কুইজ [২০০ দিন]",
+      "route": "archive-subject",
+      "subject_id": 4,
+      "main_subject_id": 7
+    },
+    {
+      "exam_category": "নতুনদের বিসিএস প্রস্তুতি",
+      "sub_category": "নতুনদের বিসিএস প্রস্তুতি - ২০০ দিনে পুরো সিলেবাস",
+      "route": "archive-subject",
+      "subject_id": 43,
+      "main_subject_id": 7
+    },
+    {
+      "exam_category": "প্রিলি ও লিখিত সমন্বিত প্রস্তুতি",
+      "sub_category": "বিসিএস প্রিলি ও লিখিত সমন্বিত প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 148,
+      "main_subject_id": 11
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "সাম্প্রতিক সমাচার পরীক্ষা",
+      "route": "archive-subject",
+      "subject_id": 36,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "বাংলাবিদ (সাহিত্য)",
+      "route": "archive-subject",
+      "subject_id": 49,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "বাংলাবিদ (ব্যাকরণ)",
+      "route": "archive-subject",
+      "subject_id": 39,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "English Essence (Literature)",
+      "route": "archive-subject",
+      "subject_id": 51,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "English Wizard (Grammar)",
+      "route": "archive-subject",
+      "subject_id": 29,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "Math Master",
+      "route": "archive-subject",
+      "subject_id": 19,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "মানসিক দক্ষতা",
+      "route": "archive-subject",
+      "subject_id": 92,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "GKPedia - বাংলাদেশ বিষয়াবলি",
+      "route": "archive-subject",
+      "subject_id": 50,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "Science Expert",
+      "route": "archive-subject",
+      "subject_id": 48,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "GKpedia - আন্তর্জাতিক বিষয়াবলি",
+      "route": "archive-subject",
+      "subject_id": 52,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "ICT Expert",
+      "route": "archive-subject",
+      "subject_id": 42,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা",
+      "route": "archive-subject",
+      "subject_id": 58,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "নৈতিকতা, মূল্যবোধ ও সুশাসন",
+      "route": "archive-subject",
+      "subject_id": 62,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "Vocabulary Booster",
+      "route": "archive-subject",
+      "subject_id": 27,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "Bank Math Master",
+      "route": "archive-subject",
+      "subject_id": 45,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "Bank English Preparation",
+      "route": "archive-subject",
+      "subject_id": 65,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "সাবজেক্ট কেয়ার",
+      "sub_category": "Bank Analytical Ability",
+      "route": "archive-subject",
+      "subject_id": 17,
+      "main_subject_id": 2
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "বিসিএস জব সল্যুশন [১০ম - ৫০তম বিসিএস]",
+      "route": "archive-subject",
+      "subject_id": 38,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "বিসিএস জব সল্যুশন - রিভিশন",
+      "route": "archive-subject",
+      "subject_id": 78,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "ব্যাংক জব সল্যুশন",
+      "route": "archive-subject",
+      "subject_id": 31,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "ব্যাংক জব সল্যুশন - রিভিশন",
+      "route": "archive-subject",
+      "subject_id": 79,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "প্রাইভেট ব্যাংক জব সল্যুশন",
+      "route": "archive-subject",
+      "subject_id": 150,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "প্রাইমারি জব সল্যুশন - রিভিশন",
+      "route": "archive-subject",
+      "subject_id": 82,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "NTRCA জব সল্যুশন - রিভিশন",
+      "route": "archive-subject",
+      "subject_id": 80,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "জব সল্যুশন [৯ম - ১৩তম গ্রেড]",
+      "route": "archive-subject",
+      "subject_id": 11,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "জব সল্যুশন [১৪তম - ২০তম গ্রেড]",
+      "route": "archive-subject",
+      "subject_id": 101,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "জব সল্যুশন",
+      "sub_category": "অন্যান্য জব সল্যুশন রিভিশন",
+      "route": "archive-subject",
+      "subject_id": 54,
+      "main_subject_id": 5
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "ব্যাংক নিয়োগ প্রস্তুতি ⎯ লং কোর্স",
+      "route": "archive-subject",
+      "subject_id": 5,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "ব্যাংক ডেইলি কুইজ [লং কোর্সের অংশ]",
+      "route": "archive-subject",
+      "subject_id": 72,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "ব্যাংক নিয়োগ ⎯ বিষয়ভিত্তিক প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 93,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "ব্যাংক মডেল টেস্ট [সাপ্তাহিক]",
+      "route": "archive-subject",
+      "subject_id": 68,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "ব্যাংক নিয়োগ ⎯ সিনিয়র অফিসার [SO]",
+      "route": "archive-subject",
+      "subject_id": 174,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "বাংলাদেশ ব্যাংক ⎯ সহকারী পরিচালক [AD]",
+      "route": "archive-subject",
+      "subject_id": 146,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "ব্যাংক নিয়োগ প্রস্তুতি",
+      "sub_category": "প্রাইভেট ব্যাংক প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 151,
+      "main_subject_id": 3
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "প্রাইমারি ফুল মডেল টেস্ট",
+      "route": "archive-subject",
+      "subject_id": 86,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "প্রাইমারি প্রধান শিক্ষক নিয়োগ - ২০২৫",
+      "route": "archive-subject",
+      "subject_id": 145,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "প্রাইমারি শিক্ষক নিয়োগ প্রস্তুতি [লং কোর্স]",
+      "route": "archive-subject",
+      "subject_id": 30,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "প্রাইমারি ডেইলি কুইজ",
+      "route": "archive-subject",
+      "subject_id": 85,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "প্রাথমিক শিক্ষক নিয়োগ প্রস্তুতি (আর্কাইভ)",
+      "route": "archive-subject",
+      "subject_id": 60,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "প্রাইমারি জব সল্যুশন",
+      "route": "archive-subject",
+      "subject_id": 35,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "NTRCA ফুল মডেল টেস্ট",
+      "route": "archive-subject",
+      "subject_id": 70,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "শিক্ষক নিবন্ধন (NTRCA) প্রস্তুতি [১৯তম]",
+      "route": "archive-subject",
+      "subject_id": 7,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "NTRCA প্রতিষ্ঠান প্রধান প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 149,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "শিক্ষক নিয়োগ ও নিবন্ধন",
+      "sub_category": "শিক্ষক নিবন্ধন (NTRCA) জব সল্যুশন",
+      "route": "archive-subject",
+      "subject_id": 41,
+      "main_subject_id": 4
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "৯ম - ১৩তম গ্রেড পরীক্ষার প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 6,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "১৪তম - ২০তম গ্রেড পরীক্ষার প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 56,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "সাব-রেজিস্ট্রার নিয়োগ প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 178,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "সমাজসেবা অধিদপ্তরের নিয়োগ প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 91,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "সহকারী থানা শিক্ষা অফিসার (ATEO) [Archived]",
+      "route": "archive-subject",
+      "subject_id": 88,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "খাদ্য অধিদপ্তর নিয়োগ প্রস্তুতি  [Archived]",
+      "route": "archive-subject",
+      "subject_id": 87,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "৯ম-২০তম গ্রেডের প্রস্তুতি",
+      "sub_category": "উপসহকারী কৃষি কর্মকর্তা নিয়োগ [Archived]",
+      "route": "archive-subject",
+      "subject_id": 90,
+      "main_subject_id": 6
+    },
+    {
+      "exam_category": "বার কাউন্সিল ও বিজেএস",
+      "sub_category": "২০তম জুডিসিয়াল সার্ভিস (BJS) প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 73,
+      "main_subject_id": 8
+    },
+    {
+      "exam_category": "বার কাউন্সিল ও বিজেএস",
+      "sub_category": "বার কাউন্সিল এনরোলমেন্ট ⎯ ২০২৬",
+      "route": "archive-subject",
+      "subject_id": 100,
+      "main_subject_id": 8
+    },
+    {
+      "exam_category": "বার কাউন্সিল ও বিজেএস",
+      "sub_category": "বার কাউন্সিল ও বিজেএস জব সল্যুশন",
+      "route": "archive-subject",
+      "subject_id": 64,
+      "main_subject_id": 8
+    },
+    {
+      "exam_category": "বার কাউন্সিল ও বিজেএস",
+      "sub_category": "বার কাউন্সিল প্রস্তুতি - লং কোর্স [আর্কাইভ]",
+      "route": "archive-subject",
+      "subject_id": 63,
+      "main_subject_id": 8
+    },
+    {
+      "exam_category": "নার্স ও মিডওয়াইফারি",
+      "sub_category": "সিনিয়র স্টাফ নার্স ও মিডওয়াইফারি নিয়োগ",
+      "route": "archive-subject",
+      "subject_id": 102,
+      "main_subject_id": 12
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস [স্বাস্থ্য] ⎯ সাধারণ অংশ [২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 104,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস [স্বাস্থ্য] ⎯ মেডিকেল অংশ [২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 105,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস ⎯ মেডিকেল [Rapid ব্যাচ ⎯ ২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 154,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস ⎯ জেনারেল [Rapid ব্যাচ ⎯ ২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 155,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস [স্বাস্থ্য] ⎯ মডেল টেস্ট [২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 106,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস [স্বাস্থ্য] ⎯ ডেন্টাল অংশ [২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 10,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস [স্বাস্থ্য] ⎯ ডেন্টাল Rapid ব্যাচ [২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 156,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "স্পেশাল বিসিএস [স্বাস্থ্য] ⎯ ডেন্টাল মডেল টেস্ট [২০২৬]",
+      "route": "archive-subject",
+      "subject_id": 108,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "৫১তম স্পেশাল বিসিএস",
+      "sub_category": "৩৯, ৪২ ও ৪৮তম স্পেশাল বিসিএস [স্বাস্থ্য]",
+      "route": "archive-subject",
+      "subject_id": 66,
+      "main_subject_id": 9
+    },
+    {
+      "exam_category": "IBA ফ্যাকাল্টিভিত্তিক প্রস্তুতি",
+      "sub_category": "IBA ফ্যাকাল্টি ভিত্তিক প্রস্তুতি",
+      "route": "archive-subject",
+      "subject_id": 99,
+      "main_subject_id": 13
+    },
+    {
+      "exam_category": "IBA ফ্যাকাল্টিভিত্তিক প্রস্তুতি",
+      "sub_category": "IBA ফ্যাকাল্টি ভিত্তিক মডেল টেস্ট",
+      "route": "archive-subject",
+      "subject_id": 94,
+      "main_subject_id": 13
+    },
+    {
+      "exam_category": "IBA ফ্যাকাল্টিভিত্তিক প্রস্তুতি",
+      "sub_category": "পেট্রোবাংলা Combined প্রস্তুতি ⎯ ২০২৬",
+      "route": "archive-subject",
+      "subject_id": 83,
+      "main_subject_id": 13
+    },
+    {
+      "exam_category": "IBA ফ্যাকাল্টিভিত্তিক প্রস্তুতি",
+      "sub_category": "পেট্রোবাংলা ফুল মডেল টেস্ট ⎯ ২০২৬",
+      "route": "archive-subject",
+      "subject_id": 95,
+      "main_subject_id": 13
+    },
+    {
+      "exam_category": "IBA ফ্যাকাল্টিভিত্তিক প্রস্তুতি",
+      "sub_category": "এনএসআই [NSI] নিয়োগ প্রস্তুতি [Archived]",
+      "route": "archive-subject",
+      "subject_id": 21,
+      "main_subject_id": 13
+    }
+  ]
+}

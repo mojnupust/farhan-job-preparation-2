@@ -1,0 +1,11 @@
+{
+  "_comment": "Each entry = one SubExamCategory you want kept in sync. Find subject_id by opening the subject in your browser (app.livemcq.com/app/archive-subject/<id> or /app/main-subject/<id>) and copying the number from the URL. route is 'archive-subject' for completed/checked exams (recommended — full answers + explanations are available) or 'main-subject' for the live/ongoing routine (answers may not be released yet).",
+  "categories": [
+    {
+      "exam_category": "14th-20th Grade Non-Cadre Preparation",
+      "sub_category": "General Knowledge & Mixed Subjects",
+      "route": "archive-subject",
+      "subject_id": 56
+    }
+  ]
+}

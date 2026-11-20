@@ -151,3 +151,12 @@ vite.config.ts.timestamp-*
 # Prisma
 prisma/*.db
 prisma/*.db-journal
+
+# Python LiveMCQ ingestor — never commit cookies or local state
+python-automation-ingestor/secrets/
+python-automation-ingestor/.venv/
+python-automation-ingestor/__pycache__/
+python-automation-ingestor/**/__pycache__/
+python-automation-ingestor/data/state.db
+python-automation-ingestor/output/
+python-automation-ingestor/.env
