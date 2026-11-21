@@ -1,0 +1,105 @@
+import JSZip from 'jszip';
+
+import type { AdminTopicDownloadRepository } from './repository.contract.js';
+import { generateSeedFile, seedFileName, type SeedSetInput } from './seed-generator.js';
+import { describeModification, SimilarityEngine } from './similarity-engine.js';
+import type { JobStatusDto, QuestionAnalysisDto, TopicSearchResultDto } from './types.js';
+
+type Job = JobStatusDto & { setIds: string[]; files: Array<{ name: string; data: Buffer }>; zip: Buffer | null };
+
+export class AdminTopicDownloadService {
+  private readonly jobs = new Map<string, Job>();
+
+  constructor(
+    private readonly repository: AdminTopicDownloadRepository,
+    private readonly engine: SimilarityEngine,
+  ) {}
+
+  async search(query: string, limit: number, cursor?: string): Promise<TopicSearchResultDto> {
+    return this.repository.searchSets(query, limit, cursor);
+  }
+
+  /** Enrich a set's explanations with similar public-exam questions. */
+  async analyzeSet(set: SeedSetInput): Promise<{ set: SeedSetInput; analyses: Map<string, QuestionAnalysisDto> }> {
+    await this.engine.ensureReady();
+    const analyses = new Map<string, QuestionAnalysisDto>();
+    for (const q of set.questions) {
+      const matched = this.engine.findMatches(q.questionText, [q.optionA, q.optionB, q.optionC, q.optionD], set.id, 10);
+      const jobSolutionCount = matched.filter(m =>
+        m.category === 'জব সল্যুশন' || m.subCategory.includes('জব সল্যুশন'),
+      ).length;
+      const primaryJobCount = matched.filter(m =>
+        m.subCategory.includes('প্রাইমারি জব সল্যুশন') || /ntrca/i.test(m.subCategory),
+      ).length;
+      const examNames = new Map<string, string>();
+      for (const m of matched) {
+        if (m.examName) examNames.set(`${m.examName} (${m.year ?? '—'})`, m.year ?? '');
+      }
+      const examSummary = [...examNames.keys()].slice(0, 6).join('; ');
+      const best = matched[0];
+      analyses.set(q.id, {
+        questionId: q.id,
+        questionText: q.questionText,
+        matched,
+        matchCount: matched.length,
+        jobSolutionCount,
+        primaryJobCount,
+        examSummary,
+        modification: best ? describeModification(q.questionText, best.questionText) : '',
+        cameInPublicExam: matched.length > 0,
+      });
+    }
+    return { set, analyses };
+  }
+
+  async buildSeed(setId: string): Promise<{ fileName: string; content: string } | null> {
+    const set = await this.repository.getSetForSeed(setId);
+    if (!set) return null;
+    const { analyses } = await this.analyzeSet(set);
+    return { fileName: seedFileName(set), content: generateSeedFile(set, analyses) };
+  }
+
+  createJob(setIds: string[]): string {
+    const id = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    this.jobs.set(id, {
+      id, status: 'PENDING', total: setIds.length, processed: 0,
+      fileName: null, error: null, createdAt: new Date(), setIds, files: [], zip: null,
+    });
+    void this.runJob(id, setIds);
+    return id;
+  }
+
+  private async runJob(id: string, setIds: string[]): Promise<void> {
+    const job = this.jobs.get(id);
+    if (!job) return;
+    job.status = 'PROCESSING';
+    try {
+      await this.engine.ensureReady();
+      const zip = new JSZip();
+      for (const setId of setIds) {
+        const built = await this.buildSeed(setId);
+        if (built) zip.file(built.fileName, built.content);
+        job.processed++;
+      }
+      job.zip = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+      job.fileName = `ntrca_topic_seed_files_${setIds.length}_sets.zip`;
+      job.status = 'DONE';
+    } catch (err) {
+      job.status = 'FAILED';
+      job.error = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  getJob(id: string): JobStatusDto | null {
+    const j = this.jobs.get(id);
+    if (!j) return null;
+    return {
+      id: j.id, status: j.status, total: j.total, processed: j.processed,
+      fileName: j.fileName, error: j.error, createdAt: j.createdAt,
+    };
+  }
+
+  getJobZip(id: string): Buffer | null {
+    return this.jobs.get(id)?.zip ?? null;
+  }
+}
