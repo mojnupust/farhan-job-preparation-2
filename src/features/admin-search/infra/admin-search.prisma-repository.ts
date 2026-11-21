@@ -49,12 +49,23 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
     const where = (includeCursor: boolean): Prisma.Sql => {
       const parts: Prisma.Sql[] = [];
 
-      // Each term must occur in the question text OR its explanation.
-      // GIN trigram indexes (see migration) make each ILIKE an index scan.
-      const termParts = terms.map(
-        (term) =>
-          Prisma.sql`(q."question_text" ILIKE ${'%' + term + '%'} OR q."explanation" ILIKE ${'%' + term + '%'})`,
-      );
+      // Scope decides which fields are searched. "topics" searches only the
+      // parent question set's topics; "all" searches all three. GIN trigram
+      // indexes (see migration) keep the question/explanation ILIKEs index-backed.
+      const termParts = terms.map((term) => {
+        const pattern = '%' + term + '%';
+        const fields: Prisma.Sql[] = [];
+        if (input.scope === 'all' || input.scope === 'question') {
+          fields.push(Prisma.sql`q."question_text" ILIKE ${pattern}`);
+        }
+        if (input.scope === 'all' || input.scope === 'explanation') {
+          fields.push(Prisma.sql`q."explanation" ILIKE ${pattern}`);
+        }
+        if (input.scope === 'all' || input.scope === 'topics') {
+          fields.push(Prisma.sql`qs."topics" ILIKE ${pattern}`);
+        }
+        return Prisma.sql`(${Prisma.join(fields, ' OR ')})`;
+      });
       parts.push(Prisma.sql`(${Prisma.join(termParts, ' AND ')})`);
 
       if (input.questionSetId) {
@@ -112,23 +123,27 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
       query: input.query,
       total: totalCapped ? MAX_COUNT : total,
       totalCapped,
-      items: items.map((row) => toHit(row, terms)),
+      items: items.map((row) => toHit(row, terms, input.scope)),
       nextCursor: hasNext ? items[items.length - 1]!.id : null,
     };
   }
 }
 
-function toHit(q: RawHit, terms: string[]): QuestionSearchHitDto {
-  const question = q.question_text.toLocaleLowerCase();
-  const explanation = (q.explanation ?? '').toLocaleLowerCase();
-  const matchedIn: QuestionSearchHitDto['matchedIn'] = [];
+function toHit(
+  q: RawHit,
+  terms: string[],
+  scope: QuestionSearchInput['scope'],
+): QuestionSearchHitDto {
+  const lower = terms.map((term) => term.toLocaleLowerCase());
+  const matches = (text: string | null) =>
+    Boolean(text) && lower.some((term) => text!.toLocaleLowerCase().includes(term));
+  const inScope = (field: 'question' | 'explanation' | 'topics') =>
+    scope === 'all' || scope === field;
 
-  if (terms.some((term) => question.includes(term.toLocaleLowerCase()))) {
-    matchedIn.push('question');
-  }
-  if (terms.some((term) => explanation.includes(term.toLocaleLowerCase()))) {
-    matchedIn.push('explanation');
-  }
+  const matchedIn: QuestionSearchHitDto['matchedIn'] = [];
+  if (inScope('question') && matches(q.question_text)) matchedIn.push('question');
+  if (inScope('explanation') && matches(q.explanation)) matchedIn.push('explanation');
+  if (inScope('topics') && matches(q.set_topics)) matchedIn.push('topics');
 
   return {
     id: q.id,

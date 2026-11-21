@@ -6,6 +6,7 @@ export const questionSearchSchema = z.object({
     .trim()
     .min(2, 'কমপক্ষে ২টি অক্ষর লিখুন')
     .max(200, 'সার্চ খুব দীর্ঘ'),
+  scope: z.enum(['all', 'question', 'explanation', 'topics']).default('all'),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().min(1).optional(),
   categoryId: z.string().min(1).optional(),

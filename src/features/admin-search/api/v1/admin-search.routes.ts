@@ -25,6 +25,7 @@ export function createAdminSearchRoutes(container: AwilixContainer): Router {
       const params = req.query as unknown as QuestionSearchInput;
       const data = await service.searchQuestions({
         query: params.query,
+        scope: params.scope ?? 'all',
         limit: params.limit,
         ...(params.cursor && { cursor: params.cursor }),
         ...(params.categoryId && { categoryId: params.categoryId }),

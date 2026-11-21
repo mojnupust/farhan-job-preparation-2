@@ -1,4 +1,6 @@
 /** A single question hit with its full hierarchy for the admin search results UI. */
+export type QuestionSearchScope = 'all' | 'question' | 'explanation' | 'topics';
+
 export interface QuestionSearchHitDto {
   id: string;
   questionText: string;
@@ -13,7 +15,7 @@ export interface QuestionSearchHitDto {
   subTopic: string | null;
   sortOrder: number;
   /** Which field(s) matched the query — useful for semantic result labelling. */
-  matchedIn: Array<'question' | 'explanation'>;
+  matchedIn: Array<'question' | 'explanation' | 'topics'>;
   questionSet: {
     id: string;
     title: string;
@@ -44,6 +46,7 @@ export interface QuestionSearchResultDto {
 
 export interface QuestionSearchInput {
   query: string;
+  scope: QuestionSearchScope;
   limit: number;
   cursor?: string;
   categoryId?: string;
