@@ -1,0 +1,161 @@
+import { Prisma, type PrismaClient } from '@prisma/client';
+
+import type { AdminSearchRepository } from '../domain/repository.contract.js';
+import type {
+  QuestionSearchHitDto,
+  QuestionSearchInput,
+  QuestionSearchResultDto,
+} from '../domain/types.js';
+
+/** Count at most this many matches — enough to say "200+", and keeps broad searches fast. */
+const MAX_COUNT = 200;
+const TERM_LIMIT = 8;
+
+type RawHit = {
+  id: string;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_answer: string;
+  explanation: string | null;
+  subject: string | null;
+  topic: string | null;
+  sub_topic: string | null;
+  sort_order: number;
+  set_id: string;
+  set_title: string;
+  set_topics: string | null;
+  set_date: Date;
+  set_is_live: boolean;
+  set_is_free: boolean;
+  sub_id: string;
+  sub_name: string;
+  cat_id: string;
+  cat_name: string;
+  cat_slug: string;
+};
+
+export class AdminSearchPrismaRepository implements AdminSearchRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async searchQuestions(input: QuestionSearchInput): Promise<QuestionSearchResultDto> {
+    const terms = input.query.split(' ').filter(Boolean).slice(0, TERM_LIMIT);
+    if (terms.length === 0) {
+      return { query: input.query, total: 0, totalCapped: false, items: [], nextCursor: null };
+    }
+
+    const where = (includeCursor: boolean): Prisma.Sql => {
+      const parts: Prisma.Sql[] = [];
+
+      // Each term must occur in the question text OR its explanation.
+      // GIN trigram indexes (see migration) make each ILIKE an index scan.
+      const termParts = terms.map(
+        (term) =>
+          Prisma.sql`(q."question_text" ILIKE ${'%' + term + '%'} OR q."explanation" ILIKE ${'%' + term + '%'})`,
+      );
+      parts.push(Prisma.sql`(${Prisma.join(termParts, ' AND ')})`);
+
+      if (input.questionSetId) {
+        parts.push(Prisma.sql`q."question_set_id" = ${input.questionSetId}`);
+      }
+      if (input.subCategoryId) {
+        parts.push(Prisma.sql`qs."sub_exam_category_id" = ${input.subCategoryId}`);
+      }
+      if (input.categoryId) {
+        parts.push(Prisma.sql`sc."exam_category_id" = ${input.categoryId}`);
+      }
+      if (includeCursor && input.cursor) {
+        parts.push(Prisma.sql`q."id" > ${input.cursor}`);
+      }
+
+      return Prisma.sql`WHERE ${Prisma.join(parts, ' AND ')}`;
+    };
+
+    const from = Prisma.sql`
+      FROM "questions" q
+      JOIN "question_sets" qs ON qs."id" = q."question_set_id"
+      JOIN "sub_exam_categories" sc ON sc."id" = qs."sub_exam_category_id"
+      JOIN "exam_categories" ec ON ec."id" = sc."exam_category_id"
+    `;
+
+    // Capped count: a full COUNT on 644k rows is far too slow for broad terms.
+    const counted = await this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`
+      SELECT count(*)::int AS count
+      FROM (
+        SELECT 1 ${from} ${where(false)}
+        LIMIT ${MAX_COUNT + 1}
+      ) t
+    `);
+    const total = counted[0]?.count ?? 0;
+    const totalCapped = total > MAX_COUNT;
+
+    const rows = await this.prisma.$queryRaw<RawHit[]>(Prisma.sql`
+      SELECT
+        q."id", q."question_text", q."option_a", q."option_b", q."option_c", q."option_d",
+        q."correct_answer", q."explanation", q."subject", q."topic", q."sub_topic", q."sort_order",
+        qs."id" AS "set_id", qs."title" AS "set_title", qs."topics" AS "set_topics",
+        qs."date" AS "set_date", qs."is_live" AS "set_is_live", qs."is_free" AS "set_is_free",
+        sc."id" AS "sub_id", sc."name" AS "sub_name",
+        ec."id" AS "cat_id", ec."name" AS "cat_name", ec."slug" AS "cat_slug"
+      ${from}
+      ${where(true)}
+      ORDER BY q."id"
+      LIMIT ${input.limit + 1}
+    `);
+
+    const hasNext = rows.length > input.limit;
+    const items = hasNext ? rows.slice(0, input.limit) : rows;
+
+    return {
+      query: input.query,
+      total: totalCapped ? MAX_COUNT : total,
+      totalCapped,
+      items: items.map((row) => toHit(row, terms)),
+      nextCursor: hasNext ? items[items.length - 1]!.id : null,
+    };
+  }
+}
+
+function toHit(q: RawHit, terms: string[]): QuestionSearchHitDto {
+  const question = q.question_text.toLocaleLowerCase();
+  const explanation = (q.explanation ?? '').toLocaleLowerCase();
+  const matchedIn: QuestionSearchHitDto['matchedIn'] = [];
+
+  if (terms.some((term) => question.includes(term.toLocaleLowerCase()))) {
+    matchedIn.push('question');
+  }
+  if (terms.some((term) => explanation.includes(term.toLocaleLowerCase()))) {
+    matchedIn.push('explanation');
+  }
+
+  return {
+    id: q.id,
+    questionText: q.question_text,
+    optionA: q.option_a,
+    optionB: q.option_b,
+    optionC: q.option_c,
+    optionD: q.option_d,
+    correctAnswer: q.correct_answer,
+    explanation: q.explanation,
+    subject: q.subject,
+    topic: q.topic,
+    subTopic: q.sub_topic,
+    sortOrder: q.sort_order,
+    matchedIn,
+    questionSet: {
+      id: q.set_id,
+      title: q.set_title,
+      topics: q.set_topics,
+      date: q.set_date,
+      isLive: q.set_is_live,
+      isFree: q.set_is_free,
+      subExamCategory: {
+        id: q.sub_id,
+        name: q.sub_name,
+        examCategory: { id: q.cat_id, name: q.cat_name, slug: q.cat_slug },
+      },
+    },
+  };
+}

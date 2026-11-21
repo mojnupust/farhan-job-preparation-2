@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 
 import { config } from './config/index.js';
+import { createAdminSearchRoutes } from './features/admin-search/index.js';
 import { createAiProviderKeyRoutes } from './features/ai-provider-key/index.js';
 import { createAuthRoutes } from './features/auth/index.js';
 import {
@@ -149,6 +150,7 @@ export function createApp(container: AwilixContainer) {
   });
 
   // API routes
+  app.use('/api/v1/admin/search', createAdminSearchRoutes(container));
   app.use('/api/v1/auth', createAuthRoutes(container));
   app.use('/api/v1/exam-categories', createExamCategoryRoutes(container));
   app.use('/api/v1/sub-exam-categories', createSubExamCategoryRoutes(container));
