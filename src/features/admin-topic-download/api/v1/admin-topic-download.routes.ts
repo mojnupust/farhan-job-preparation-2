@@ -9,7 +9,12 @@ import { asyncHandler } from '../../../../shared/utils/async-handler.js';
 import { AdminTopicDownloadService } from '../../domain/admin-topic-download.service.js';
 import { AdminTopicDownloadPrismaRepository } from '../../infra/admin-topic-download.prisma-repository.js';
 import { SimilarityEngine } from '../../domain/similarity-engine.js';
-import { seedJobByQuerySchema, seedJobSchema, topicSearchSchema } from '../validation.js';
+import {
+  seedJobByQuerySchema,
+  seedJobByScopeSchema,
+  seedJobSchema,
+  topicSearchSchema,
+} from '../validation.js';
 
 function attachment(res: any, fileName: string, contentType: string) {
   res.setHeader('Content-Type', contentType);
@@ -73,6 +78,30 @@ export function createAdminTopicDownloadRoutes(container: AwilixContainer): Rout
       const ids = await repo.getSetIdsForQuery(query, cap);
       const id = service.createJob(ids);
       res.status(202).json({ data: { jobId: id, setCount: ids.length } });
+    }),
+  );
+
+  // Bulk job by scope: whole DB, one main category, or one sub-category.
+  router.post(
+    '/jobs/by-scope',
+    authenticate,
+    authorize('ADMIN'),
+    validate({ body: seedJobByScopeSchema }),
+    asyncHandler(async (req, res) => {
+      const { scope, categoryId, subCategoryId, cap } = req.body as {
+        scope: 'all' | 'category' | 'subcategory';
+        categoryId?: string;
+        subCategoryId?: string;
+        cap: number;
+      };
+      const repo = new AdminTopicDownloadPrismaRepository(prisma);
+      const ids = await repo.getSetIdsByScope(
+        scope,
+        scope === 'category' ? categoryId : subCategoryId,
+        cap,
+      );
+      const id = service.createJob(ids);
+      res.status(202).json({ data: { jobId: id, setCount: ids.length, scope } });
     }),
   );
 

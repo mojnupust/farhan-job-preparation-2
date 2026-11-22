@@ -96,6 +96,25 @@ export class AdminTopicDownloadPrismaRepository implements AdminTopicDownloadRep
     return rows.map(r => r.id);
   }
 
+  async getSetIdsByScope(
+    scope: 'all' | 'category' | 'subcategory',
+    id: string | undefined,
+    cap: number,
+  ): Promise<string[]> {
+    const rows = await this.prisma.questionSet.findMany({
+      where:
+        scope === 'category'
+          ? { subExamCategory: { examCategoryId: id! } }
+          : scope === 'subcategory'
+            ? { subExamCategoryId: id! }
+            : {},
+      select: { id: true },
+      orderBy: { id: 'asc' },
+      take: cap,
+    });
+    return rows.map((r) => r.id);
+  }
+
   async getSetForSeed(setId: string): Promise<SeedSetInput | null> {
     const set = await this.prisma.questionSet.findUnique({
       where: { id: setId },
