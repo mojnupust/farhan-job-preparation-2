@@ -44,9 +44,15 @@ export interface QuestionSearchResultDto {
   nextCursor: string | null;
 }
 
+export type QuestionSearchMode = 'partial' | 'exact';
+
 export interface QuestionSearchInput {
   query: string;
   scope: QuestionSearchScope;
+  /** partial = each word is a substring; exact = the whole phrase in sequence. */
+  mode: QuestionSearchMode;
+  /** In partial mode: OR the words instead of AND. */
+  anyWord?: boolean;
   limit: number;
   cursor?: string;
   categoryId?: string;

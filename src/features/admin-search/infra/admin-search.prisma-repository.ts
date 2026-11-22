@@ -41,8 +41,12 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async searchQuestions(input: QuestionSearchInput): Promise<QuestionSearchResultDto> {
-    const terms = input.query.split(' ').filter(Boolean).slice(0, TERM_LIMIT);
-    if (terms.length === 0) {
+    // exact mode keeps the full phrase (word order matters); partial mode uses
+    // individual words, optionally ORed instead of ANDed.
+    const patterns = input.mode === 'exact'
+      ? [input.query]
+      : input.query.split(' ').filter(Boolean).slice(0, TERM_LIMIT);
+    if (patterns.length === 0) {
       return { query: input.query, total: 0, totalCapped: false, items: [], nextCursor: null };
     }
 
@@ -52,7 +56,7 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
       // Scope decides which fields are searched. "topics" searches only the
       // parent question set's topics; "all" searches all three. GIN trigram
       // indexes (see migration) keep the question/explanation ILIKEs index-backed.
-      const termParts = terms.map((term) => {
+      const termParts = patterns.map((term) => {
         const pattern = '%' + term + '%';
         const fields: Prisma.Sql[] = [];
         if (input.scope === 'all' || input.scope === 'question') {
@@ -66,7 +70,8 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
         }
         return Prisma.sql`(${Prisma.join(fields, ' OR ')})`;
       });
-      parts.push(Prisma.sql`(${Prisma.join(termParts, ' AND ')})`);
+      const joiner = input.mode === 'partial' && input.anyWord ? ' OR ' : ' AND ';
+      parts.push(Prisma.sql`(${Prisma.join(termParts, joiner)})`);
 
       if (input.questionSetId) {
         parts.push(Prisma.sql`q."question_set_id" = ${input.questionSetId}`);
@@ -123,7 +128,7 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
       query: input.query,
       total: totalCapped ? MAX_COUNT : total,
       totalCapped,
-      items: items.map((row) => toHit(row, terms, input.scope)),
+      items: items.map((row) => toHit(row, patterns, input.scope)),
       nextCursor: hasNext ? items[items.length - 1]!.id : null,
     };
   }
