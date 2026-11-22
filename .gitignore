@@ -160,3 +160,6 @@ python-automation-ingestor/**/__pycache__/
 python-automation-ingestor/data/state.db
 python-automation-ingestor/output/
 python-automation-ingestor/.env
+
+python-automation-ingestor/data/state.db-shm
+python-automation-ingestor/data/state.db-wal
