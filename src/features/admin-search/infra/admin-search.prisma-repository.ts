@@ -8,8 +8,9 @@ import type {
 } from '../domain/types.js';
 
 /** Count at most this many matches — enough to say "200+", and keeps broad searches fast. */
-const MAX_COUNT = 200;
-const TERM_LIMIT = 8;
+// Capping the count lower keeps broad searches fast; the UI shows "50+".
+const MAX_COUNT = 50;
+const TERM_LIMIT = 4;
 
 type RawHit = {
   id: string;
@@ -50,7 +51,7 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
       return { query: input.query, total: 0, totalCapped: false, items: [], nextCursor: null };
     }
 
-    const where = (includeCursor: boolean): Prisma.Sql => {
+    const where = (): Prisma.Sql => {
       const parts: Prisma.Sql[] = [];
 
       // Scope decides which fields are searched. "topics" searches only the
@@ -82,7 +83,7 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
       if (input.categoryId) {
         parts.push(Prisma.sql`sc."exam_category_id" = ${input.categoryId}`);
       }
-      if (includeCursor && input.cursor) {
+      if (input.cursor) {
         parts.push(Prisma.sql`q."id" > ${input.cursor}`);
       }
 
@@ -96,17 +97,10 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
       JOIN "exam_categories" ec ON ec."id" = sc."exam_category_id"
     `;
 
-    // Capped count: a full COUNT on 644k rows is far too slow for broad terms.
-    const counted = await this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`
-      SELECT count(*)::int AS count
-      FROM (
-        SELECT 1 ${from} ${where(false)}
-        LIMIT ${MAX_COUNT + 1}
-      ) t
-    `);
-    const total = counted[0]?.count ?? 0;
-    const totalCapped = total > MAX_COUNT;
-
+    // One round-trip only: fetch just enough rows to build the page AND to know
+    // whether the result set is capped. Previously this ran two separate scans
+    // (a capped COUNT plus the page), which doubled the work for broad terms.
+    const fetchLimit = Math.max(MAX_COUNT, input.limit) + 1;
     const rows = await this.prisma.$queryRaw<RawHit[]>(Prisma.sql`
       SELECT
         q."id", q."question_text", q."option_a", q."option_b", q."option_c", q."option_d",
@@ -116,17 +110,19 @@ export class AdminSearchPrismaRepository implements AdminSearchRepository {
         sc."id" AS "sub_id", sc."name" AS "sub_name",
         ec."id" AS "cat_id", ec."name" AS "cat_name", ec."slug" AS "cat_slug"
       ${from}
-      ${where(true)}
+      ${where()}
       ORDER BY q."id"
-      LIMIT ${input.limit + 1}
+      LIMIT ${fetchLimit}
     `);
 
+    const totalCapped = rows.length >= fetchLimit;
+    const total = totalCapped ? MAX_COUNT : rows.length;
     const hasNext = rows.length > input.limit;
     const items = hasNext ? rows.slice(0, input.limit) : rows;
 
     return {
       query: input.query,
-      total: totalCapped ? MAX_COUNT : total,
+      total,
       totalCapped,
       items: items.map((row) => toHit(row, patterns, input.scope)),
       nextCursor: hasNext ? items[items.length - 1]!.id : null,
