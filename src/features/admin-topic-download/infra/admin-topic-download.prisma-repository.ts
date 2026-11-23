@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 
 import type { AdminTopicDownloadRepository } from '../domain/repository.contract.js';
 import { extractExamInfo } from '../domain/similarity-engine.js';
-import type { SeedSetInput } from '../domain/seed-generator.js';
+import type { QuestionSeedRow, SeedSetInput } from '../domain/seed-generator.js';
 import type { TopicSearchResultDto, TopicSetHitDto } from '../domain/types.js';
 
 type SetRow = {
@@ -113,6 +113,36 @@ export class AdminTopicDownloadPrismaRepository implements AdminTopicDownloadRep
       take: cap,
     });
     return rows.map((r) => r.id);
+  }
+
+  async getQuestionsByIds(ids: string[]): Promise<QuestionSeedRow[]> {
+    const rows = await this.prisma.question.findMany({
+      where: { id: { in: ids } },
+      include: {
+        questionSet: {
+          select: {
+            title: true, topics: true, date: true,
+            subExamCategory: { select: { name: true, examCategory: { select: { name: true } } } },
+          },
+        },
+      },
+    });
+    const byId = new Map(rows.map(r => [r.id, r]));
+    // preserve the caller's order (search result order)
+    return ids.flatMap(id => {
+      const r = byId.get(id);
+      if (!r) return [];
+      return [{
+        id: r.id, setId: r.questionSetId, slug: r.slug,
+        questionText: r.questionText, optionA: r.optionA, optionB: r.optionB,
+        optionC: r.optionC, optionD: r.optionD, correctAnswer: r.correctAnswer,
+        explanation: r.explanation, examName: r.examName, subject: r.subject,
+        topic: r.topic, subTopic: r.subTopic, sortOrder: r.sortOrder,
+        setTitle: r.questionSet.title, subCategory: r.questionSet.subExamCategory.name,
+        category: r.questionSet.subExamCategory.examCategory.name,
+        setTopics: r.questionSet.topics, setDate: r.questionSet.date,
+      }];
+    });
   }
 
   async getSetForSeed(setId: string): Promise<SeedSetInput | null> {

@@ -10,6 +10,7 @@ import { AdminTopicDownloadService } from '../../domain/admin-topic-download.ser
 import { AdminTopicDownloadPrismaRepository } from '../../infra/admin-topic-download.prisma-repository.js';
 import { SimilarityEngine } from '../../domain/similarity-engine.js';
 import {
+  seedJobByQuestionsSchema,
   seedJobByQuerySchema,
   seedJobByScopeSchema,
   seedJobSchema,
@@ -78,6 +79,18 @@ export function createAdminTopicDownloadRoutes(container: AwilixContainer): Rout
       const ids = await repo.getSetIdsForQuery(query, cap);
       const id = service.createJob(ids);
       res.status(202).json({ data: { jobId: id, setCount: ids.length } });
+    }),
+  );
+
+  // Seed file from admin-search result question IDs.
+  router.post(
+    '/jobs/by-questions',
+    authenticate,
+    authorize('ADMIN'),
+    validate({ body: seedJobByQuestionsSchema }),
+    asyncHandler(async (req, res) => {
+      const id = service.createQuestionJob(req.body.questionIds);
+      res.status(202).json({ data: { jobId: id, questionCount: req.body.questionIds.length } });
     }),
   );
 

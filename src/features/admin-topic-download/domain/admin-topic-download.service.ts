@@ -1,11 +1,21 @@
 import JSZip from 'jszip';
 
 import type { AdminTopicDownloadRepository } from './repository.contract.js';
-import { generateSeedFile, seedFileName, type SeedSetInput } from './seed-generator.js';
+import {
+  generateQuestionsSeedFile,
+  generateSeedFile,
+  seedFileName,
+  type SeedSetInput,
+} from './seed-generator.js';
 import { describeModification, SimilarityEngine } from './similarity-engine.js';
 import type { JobStatusDto, QuestionAnalysisDto, TopicSearchResultDto } from './types.js';
 
-type Job = JobStatusDto & { setIds: string[]; files: Array<{ name: string; data: Buffer }>; zip: Buffer | null };
+type Job = JobStatusDto & {
+  setIds: string[];
+  questionIds: string[];
+  files: Array<{ name: string; data: Buffer }>;
+  zip: Buffer | null;
+};
 
 export class AdminTopicDownloadService {
   private readonly jobs = new Map<string, Job>();
@@ -63,10 +73,56 @@ export class AdminTopicDownloadService {
     const id = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     this.jobs.set(id, {
       id, status: 'PENDING', total: setIds.length, processed: 0,
-      fileName: null, error: null, createdAt: new Date(), setIds, files: [], zip: null,
+      fileName: null, error: null, createdAt: new Date(), setIds, questionIds: [], files: [], zip: null,
     });
     void this.runJob(id, setIds);
     return id;
+  }
+
+  /** Seed file from arbitrary question IDs (admin search results). */
+  createQuestionJob(questionIds: string[]): string {
+    const id = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    this.jobs.set(id, {
+      id, status: 'PENDING', total: questionIds.length, processed: 0,
+      fileName: null, error: null, createdAt: new Date(), setIds: [], questionIds, files: [], zip: null,
+    });
+    void this.runQuestionJob(id, questionIds);
+    return id;
+  }
+
+  private async runQuestionJob(id: string, questionIds: string[]): Promise<void> {
+    const job = this.jobs.get(id);
+    if (!job) return;
+    job.status = 'PROCESSING';
+    try {
+      const rows = await this.repository.getQuestionsByIds(questionIds);
+      await this.engine.ensureReady();
+      const analyses = new Map<string, QuestionAnalysisDto>();
+      for (const q of rows) {
+        const matched = this.engine.findMatches(q.questionText, [q.optionA, q.optionB, q.optionC, q.optionD], q.setId, 10);
+        const examNames = new Map<string, string>();
+        for (const m of matched) if (m.examName) examNames.set(`${m.examName} (${m.year ?? '—'})`, m.year ?? '');
+        analyses.set(q.id, {
+          questionId: q.id, questionText: q.questionText, matched,
+          matchCount: matched.length,
+          jobSolutionCount: matched.filter(m => m.category === 'জব সল্যুশন' || m.subCategory.includes('জব সল্যুশন')).length,
+          primaryJobCount: matched.filter(m => m.subCategory.includes('প্রাইমারি জব সল্যুশন') || /ntrca/i.test(m.subCategory)).length,
+          examSummary: [...examNames.keys()].slice(0, 6).join('; '),
+          modification: matched[0] ? describeModification(q.questionText, matched[0].questionText) : '',
+          cameInPublicExam: matched.length > 0,
+        });
+        job.processed++;
+      }
+      const built = generateQuestionsSeedFile(rows, analyses);
+      const zip = new JSZip();
+      zip.file(built.fileName, built.content);
+      job.zip = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+      job.fileName = `search_results_seed_${rows.length}_questions.zip`;
+      job.status = 'DONE';
+    } catch (err) {
+      job.status = 'FAILED';
+      job.error = err instanceof Error ? err.message : String(err);
+    }
   }
 
   private async runJob(id: string, setIds: string[]): Promise<void> {

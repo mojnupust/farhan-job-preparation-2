@@ -27,6 +27,30 @@ export interface SeedSetInput {
 }
 
 const B = { '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'7','8':'৮','9':'9' };
+/** A question row for a custom seed file built from arbitrary search results. */
+export interface QuestionSeedRow {
+  id: string;
+  setId: string;
+  slug: string | null;
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctAnswer: string;
+  explanation: string | null;
+  examName: string | null;
+  subject: string | null;
+  topic: string | null;
+  subTopic: string | null;
+  sortOrder: number;
+  setTitle: string;
+  subCategory: string;
+  category: string;
+  setTopics: string | null;
+  setDate: Date;
+}
+
 const bn = (n: number | string) => String(n).replace(/[0-9]/g, d => B[d as keyof typeof B] || d);
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -134,4 +158,64 @@ export function generateSeedFile(input: SeedSetInput, analyses: Map<string, Ques
   out.push('});');
   out.push('');
   return out.join('\n');
+}
+
+/** Seed file for an arbitrary list of questions selected from the admin search results. */
+export function generateQuestionsSeedFile(
+  rows: QuestionSeedRow[],
+  analyses: Map<string, QuestionAnalysisDto>,
+): { fileName: string; content: string } {
+  const first = rows[0]!;
+  const info = extractExamInfo(first.setTopics, first.setDate);
+  const fileName = `search_results__${sanitizeFileName(info.name)}__${bn(rows.length)}_questions.ts`;
+  const out: string[] = [];
+  out.push("import { PrismaClient } from '@prisma/client';");
+  out.push('');
+  out.push('const prisma = new PrismaClient();');
+  out.push('');
+  out.push('async function main() {');
+  out.push('  await prisma.question.createMany({');
+  out.push('    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  out.push(`    // Source: Admin question search results (${rows.length} questions)`);
+  out.push(`    // Exam: ${info.name}`);
+  out.push(`    // Sub Exam Category: ${first.subCategory}`);
+  out.push(`    // Main Category: ${first.category}`);
+  out.push(`    // Explanation-এ পাবলিক পরীক্ষার অনুরূপ প্রশ্নের মিল ও পরিবর্তন বিশ্লেষণ যোগ করা আছে।`);
+  out.push('    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  out.push('');
+  out.push('    data: [');
+  for (const ques of rows) {
+    const analysis = analyses.get(ques.id);
+    const explanation = analysis ? annotateExplanation(ques.explanation || '', analysis) : (ques.explanation || '');
+    out.push('      {');
+    out.push(`        questionSetId: ${q(ques.setId)},`);
+    out.push(`        slug: ${q(ques.slug)},`);
+    out.push(`        questionText: ${q(ques.questionText)},`);
+    out.push(`        optionA: ${q(ques.optionA)},`);
+    out.push(`        optionB: ${q(ques.optionB)},`);
+    out.push(`        optionC: ${q(ques.optionC)},`);
+    out.push(`        optionD: ${q(ques.optionD)},`);
+    out.push(`        correctAnswer: ${q(ques.correctAnswer)},`);
+    out.push('        explanation: `' + esc(explanation) + '`,');
+    out.push(`        examName: ${q(ques.examName)},`);
+    out.push(`        subject: ${q(ques.subject)},`);
+    out.push(`        topic: ${q(ques.topic)},`);
+    out.push(`        subTopic: ${q(ques.subTopic)},`);
+    out.push(`        sortOrder: ${ques.sortOrder},`);
+    out.push('      },');
+    out.push('');
+  }
+  out.push('    ],');
+  out.push('');
+  out.push('    skipDuplicates: true,');
+  out.push('  });');
+  out.push(`  console.log('Seeded ${rows.length} search-result questions');`);
+  out.push('}');
+  out.push('');
+  out.push('main().catch((err) => {');
+  out.push("  console.error('Seed failed:', err);");
+  out.push('  process.exit(1);');
+  out.push('});');
+  out.push('');
+  return { fileName, content: out.join('\n') };
 }

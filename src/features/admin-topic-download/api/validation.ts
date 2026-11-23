@@ -10,6 +10,10 @@ export const seedJobSchema = z.object({
   setIds: z.array(z.string().min(1)).min(1).max(200),
 });
 
+export const seedJobByQuestionsSchema = z.object({
+  questionIds: z.array(z.string().min(1)).min(1).max(200),
+});
+
 export const seedJobByQuerySchema = z.object({
   query: z.string().trim().min(2).max(200),
   cap: z.coerce.number().int().min(1).max(200).default(100),

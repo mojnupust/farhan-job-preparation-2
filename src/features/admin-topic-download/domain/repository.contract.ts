@@ -1,4 +1,4 @@
-import type { SeedSetInput } from './seed-generator.js';
+import type { QuestionSeedRow, SeedSetInput } from './seed-generator.js';
 import type { TopicSearchResultDto } from './types.js';
 
 export interface AdminTopicDownloadRepository {
@@ -10,4 +10,5 @@ export interface AdminTopicDownloadRepository {
     id: string | undefined,
     cap: number,
   ): Promise<string[]>;
+  getQuestionsByIds(ids: string[]): Promise<QuestionSeedRow[]>;
 }
