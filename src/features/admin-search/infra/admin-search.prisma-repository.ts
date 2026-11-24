@@ -7,10 +7,9 @@ import type {
   QuestionSearchResultDto,
 } from '../domain/types.js';
 
-/** Count at most this many matches — enough to say "200+", and keeps broad searches fast. */
-// Capping the count lower keeps broad searches fast; the UI shows "50+".
+/** Display cap for the hit counter — the full result set is still pageable. */
 const MAX_COUNT = 50;
-const TERM_LIMIT = 4;
+const TERM_LIMIT = 8;
 
 type RawHit = {
   id: string;
@@ -38,93 +37,138 @@ type RawHit = {
   cat_slug: string;
 };
 
+const FROM = Prisma.sql`
+  FROM "questions" q
+  JOIN "question_sets" qs ON qs."id" = q."question_set_id"
+  JOIN "sub_exam_categories" sc ON sc."id" = qs."sub_exam_category_id"
+  JOIN "exam_categories" ec ON ec."id" = sc."exam_category_id"
+`;
+
+const COLUMNS = Prisma.sql`
+  q."id", q."question_text", q."option_a", q."option_b", q."option_c", q."option_d",
+  q."correct_answer", q."explanation", q."subject", q."topic", q."sub_topic", q."sort_order",
+  qs."id" AS "set_id", qs."title" AS "set_title", qs."topics" AS "set_topics",
+  qs."date" AS "set_date", qs."is_live" AS "set_is_live", qs."is_free" AS "set_is_free",
+  sc."id" AS "sub_id", sc."name" AS "sub_name",
+  ec."id" AS "cat_id", ec."name" AS "cat_name", ec."slug" AS "cat_slug"
+`;
+
+/**
+ * Build a tsquery fragment for one search term. Partial mode uses a prefix
+ * match so inflected Bengali forms are found; exact mode uses a phrase query.
+ * User input is never interpolated into raw SQL.
+ */
+function tsqueryFor(term: string, exact: boolean): Prisma.Sql {
+  if (exact) return Prisma.sql`phraseto_tsquery('simple', ${term})`;
+  const clean = term.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  return Prisma.sql`to_tsquery('simple', ${`"${clean}":*`})`;
+}
+
+/**
+ * One SELECT per field. Keeping the fields in separate statements is what
+ * makes PostgreSQL use the GIN full-text indexes — an OR of three tsvector
+ * expressions over two tables degrades to recomputing tsvectors for all
+ * 644k rows, which is what caused the request timeouts.
+ */
+function fieldQueries(tsq: Prisma.Sql, scope: QuestionSearchInput['scope']): Prisma.Sql[] {
+  const queries: Prisma.Sql[] = [];
+  if (scope === 'all' || scope === 'question') {
+    queries.push(Prisma.sql`
+      SELECT q."id" FROM "questions" q
+      WHERE to_tsvector('simple', q."question_text") @@ ${tsq}
+    `);
+  }
+  if (scope === 'all' || scope === 'explanation') {
+    queries.push(Prisma.sql`
+      SELECT q."id" FROM "questions" q
+      WHERE to_tsvector('simple', q."explanation") @@ ${tsq}
+    `);
+  }
+  if (scope === 'all' || scope === 'topics') {
+    queries.push(Prisma.sql`
+      SELECT q."id" FROM "questions" q
+      JOIN "question_sets" qs ON qs."id" = q."question_set_id"
+      WHERE to_tsvector('simple', qs."topics") @@ ${tsq}
+    `);
+  }
+  return queries;
+}
+
+function scopeFilters(input: QuestionSearchInput): Prisma.Sql {
+  const filters: Prisma.Sql[] = [];
+  if (input.questionSetId) filters.push(Prisma.sql`q."question_set_id" = ${input.questionSetId}`);
+  if (input.subCategoryId) filters.push(Prisma.sql`qs."sub_exam_category_id" = ${input.subCategoryId}`);
+  if (input.categoryId) filters.push(Prisma.sql`sc."exam_category_id" = ${input.categoryId}`);
+  return filters.length
+    ? Prisma.sql` AND ${Prisma.join(filters, ' AND ')}`
+    : Prisma.empty;
+}
+
 export class AdminSearchPrismaRepository implements AdminSearchRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async searchQuestions(input: QuestionSearchInput): Promise<QuestionSearchResultDto> {
-    // exact mode keeps the full phrase (word order matters); partial mode uses
-    // individual words, optionally ORed instead of ANDed.
-    const patterns = input.mode === 'exact'
+    const exact = input.mode === 'exact';
+    const terms = exact
       ? [input.query]
-      : input.query.split(' ').filter(Boolean).slice(0, TERM_LIMIT);
-    if (patterns.length === 0) {
+      : input.query
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, TERM_LIMIT)
+          .map((term) => term.replace(/[^\p{L}\p{M}\p{N}]/gu, ''))
+          .filter(Boolean);
+
+    if (terms.length === 0) {
       return { query: input.query, total: 0, totalCapped: false, items: [], nextCursor: null };
     }
 
-    const where = (): Prisma.Sql => {
-      const parts: Prisma.Sql[] = [];
+    const fetchLimit = Math.max(MAX_COUNT, input.limit) + 1;
 
-      // Scope decides which fields are searched. "topics" searches only the
-      // parent question set's topics; "all" searches all three. GIN trigram
-      // indexes (see migration) keep the question/explanation ILIKEs index-backed.
-      const termParts = patterns.map((term) => {
-        const pattern = '%' + term + '%';
-        const fields: Prisma.Sql[] = [];
-        if (input.scope === 'all' || input.scope === 'question') {
-          fields.push(Prisma.sql`q."question_text" ILIKE ${pattern}`);
-        }
-        if (input.scope === 'all' || input.scope === 'explanation') {
-          fields.push(Prisma.sql`q."explanation" ILIKE ${pattern}`);
-        }
-        if (input.scope === 'all' || input.scope === 'topics') {
-          fields.push(Prisma.sql`qs."topics" ILIKE ${pattern}`);
-        }
-        return Prisma.sql`(${Prisma.join(fields, ' OR ')})`;
-      });
-      const joiner = input.mode === 'partial' && input.anyWord ? ' OR ' : ' AND ';
-      parts.push(Prisma.sql`(${Prisma.join(termParts, joiner)})`);
-
-      if (input.questionSetId) {
-        parts.push(Prisma.sql`q."question_set_id" = ${input.questionSetId}`);
-      }
-      if (input.subCategoryId) {
-        parts.push(Prisma.sql`qs."sub_exam_category_id" = ${input.subCategoryId}`);
-      }
-      if (input.categoryId) {
-        parts.push(Prisma.sql`sc."exam_category_id" = ${input.categoryId}`);
-      }
-      if (input.cursor) {
-        parts.push(Prisma.sql`q."id" > ${input.cursor}`);
-      }
-
-      return Prisma.sql`WHERE ${Prisma.join(parts, ' AND ')}`;
-    };
-
-    const from = Prisma.sql`
-      FROM "questions" q
-      JOIN "question_sets" qs ON qs."id" = q."question_set_id"
-      JOIN "sub_exam_categories" sc ON sc."id" = qs."sub_exam_category_id"
-      JOIN "exam_categories" ec ON ec."id" = sc."exam_category_id"
+    const termCtes = terms.map((term, index) => {
+      const tsq = tsqueryFor(term, exact);
+      return Prisma.sql`${Prisma.raw(`t${index}`)} AS (${Prisma.join(fieldQueries(tsq, input.scope), ' UNION ')})`;
+    });
+    // Default / exact = all words; "any word" = union of the per-term sets.
+    const setOp = !exact && input.anyWord ? ' UNION ' : ' INTERSECT ';
+    const idsCte = Prisma.sql`
+      ids AS (
+        SELECT q."id" ${FROM}
+        WHERE q."id" IN (${Prisma.join(
+          terms.map((_, index) => Prisma.sql`SELECT "id" FROM ${Prisma.raw(`t${index}`)}`),
+          setOp,
+        )})${scopeFilters(input)}
+      )
     `;
 
-    // One round-trip only: fetch just enough rows to build the page AND to know
-    // whether the result set is capped. Previously this ran two separate scans
-    // (a capped COUNT plus the page), which doubled the work for broad terms.
-    const fetchLimit = Math.max(MAX_COUNT, input.limit) + 1;
     const rows = await this.prisma.$queryRaw<RawHit[]>(Prisma.sql`
-      SELECT
-        q."id", q."question_text", q."option_a", q."option_b", q."option_c", q."option_d",
-        q."correct_answer", q."explanation", q."subject", q."topic", q."sub_topic", q."sort_order",
-        qs."id" AS "set_id", qs."title" AS "set_title", qs."topics" AS "set_topics",
-        qs."date" AS "set_date", qs."is_live" AS "set_is_live", qs."is_free" AS "set_is_free",
-        sc."id" AS "sub_id", sc."name" AS "sub_name",
-        ec."id" AS "cat_id", ec."name" AS "cat_name", ec."slug" AS "cat_slug"
-      ${from}
-      ${where()}
+      WITH ${Prisma.join([...termCtes, idsCte], ', ')}
+      SELECT ${COLUMNS} ${FROM}
+      WHERE q."id" IN (
+        SELECT "id" FROM ids
+        ${input.cursor ? Prisma.sql`WHERE "id" > ${input.cursor}` : Prisma.empty}
+        ORDER BY "id" LIMIT ${fetchLimit}
+      )
       ORDER BY q."id"
-      LIMIT ${fetchLimit}
     `);
+    return this.buildResult(input, terms, rows);
+  }
 
-    const totalCapped = rows.length >= fetchLimit;
+  private buildResult(
+    input: QuestionSearchInput,
+    terms: string[],
+    rows: RawHit[],
+  ): QuestionSearchResultDto {
+    // Reaching the cap means there are more results; otherwise this is the
+    // exact count. No separate COUNT pass over the whole database.
+    const totalCapped = rows.length >= Math.max(MAX_COUNT, input.limit) + 1;
     const total = totalCapped ? MAX_COUNT : rows.length;
     const hasNext = rows.length > input.limit;
     const items = hasNext ? rows.slice(0, input.limit) : rows;
-
     return {
       query: input.query,
       total,
       totalCapped,
-      items: items.map((row) => toHit(row, patterns, input.scope)),
+      items: items.map((row) => toHit(row, terms, input.scope)),
       nextCursor: hasNext ? items[items.length - 1]!.id : null,
     };
   }

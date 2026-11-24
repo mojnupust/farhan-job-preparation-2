@@ -10,6 +10,7 @@ import { AdminTopicDownloadService } from '../../domain/admin-topic-download.ser
 import { AdminTopicDownloadPrismaRepository } from '../../infra/admin-topic-download.prisma-repository.js';
 import { SimilarityEngine } from '../../domain/similarity-engine.js';
 import {
+  docxJobByQuestionsSchema,
   seedJobByQuestionsSchema,
   seedJobByQuerySchema,
   seedJobByScopeSchema,
@@ -94,6 +95,22 @@ export function createAdminTopicDownloadRoutes(container: AwilixContainer): Rout
     }),
   );
 
+  // Word document from admin-search result question IDs.
+  router.post(
+    '/jobs/docx-by-questions',
+    authenticate,
+    authorize('ADMIN'),
+    validate({ body: docxJobByQuestionsSchema }),
+    asyncHandler(async (req, res) => {
+      const { questionIds, styleConfig } = req.body as {
+        questionIds: string[];
+        styleConfig?: unknown;
+      };
+      const id = service.createDocxQuestionJob(questionIds, styleConfig);
+      res.status(202).json({ data: { jobId: id, questionCount: questionIds.length } });
+    }),
+  );
+
   // Bulk job by scope: whole DB, one main category, or one sub-category.
   router.post(
     '/jobs/by-scope',
@@ -137,7 +154,11 @@ export function createAdminTopicDownloadRoutes(container: AwilixContainer): Rout
       const zip = service.getJobZip(req.params.id!);
       if (!zip) throw new NotFoundError('Job file not ready');
       const job = service.getJob(req.params.id!);
-      attachment(res, job?.fileName || 'seed-files.zip', 'application/zip');
+      const fileName = job?.fileName || 'seed-files.zip';
+      const contentType = fileName.toLowerCase().endsWith('.docx')
+        ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        : 'application/zip';
+      attachment(res, fileName, contentType);
       res.send(zip);
     }),
   );

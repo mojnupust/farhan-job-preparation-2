@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { docxStyleConfigSchema } from '../../docx/api/validation.js';
+
 export const topicSearchSchema = z.object({
   query: z.string().trim().min(2, 'কমপক্ষে ২টি অক্ষর লিখুন').max(200),
   limit: z.coerce.number().int().min(1).max(100).default(30),
@@ -12,6 +14,11 @@ export const seedJobSchema = z.object({
 
 export const seedJobByQuestionsSchema = z.object({
   questionIds: z.array(z.string().min(1)).min(1).max(200),
+});
+
+export const docxJobByQuestionsSchema = z.object({
+  questionIds: z.array(z.string().min(1)).min(1).max(200),
+  styleConfig: docxStyleConfigSchema.optional(),
 });
 
 export const seedJobByQuerySchema = z.object({
