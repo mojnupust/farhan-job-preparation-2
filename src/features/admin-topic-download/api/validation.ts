@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-import { docxStyleConfigSchema } from '../../docx/api/validation.js';
+/** User-controlled layout/analysis options for the search-result Word export. */
+export const searchDocxStyleSchema = z.object({
+  columnCount: z.union([z.literal(1), z.literal(2)]).default(1),
+  templateStyle: z.enum(['COLORFUL', 'PLAIN']).default('COLORFUL'),
+  showAnswer: z.boolean().default(true),
+  showExplanation: z.boolean().default(false),
+  showAnalysis: z.boolean().default(true),
+  fontSizePt: z.number().min(6).max(36).nullable().default(null),
+  brandName: z.string().min(1).max(200).default('Farhan MCQ'),
+}).default({});
 
 export const topicSearchSchema = z.object({
   query: z.string().trim().min(2, 'কমপক্ষে ২টি অক্ষর লিখুন').max(200),
@@ -18,7 +27,7 @@ export const seedJobByQuestionsSchema = z.object({
 
 export const docxJobByQuestionsSchema = z.object({
   questionIds: z.array(z.string().min(1)).min(1).max(200),
-  styleConfig: docxStyleConfigSchema.optional(),
+  styleConfig: searchDocxStyleSchema,
 });
 
 export const seedJobByQuerySchema = z.object({

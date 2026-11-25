@@ -7,6 +7,7 @@ import { validate } from '../../../../infrastructure/middleware/validate.js';
 import { NotFoundError } from '../../../../shared/errors/http-errors.js';
 import { asyncHandler } from '../../../../shared/utils/async-handler.js';
 import { AdminTopicDownloadService } from '../../domain/admin-topic-download.service.js';
+import type { SearchDocxStyle } from '../../domain/render/search-docx.js';
 import { AdminTopicDownloadPrismaRepository } from '../../infra/admin-topic-download.prisma-repository.js';
 import { SimilarityEngine } from '../../domain/similarity-engine.js';
 import {
@@ -104,7 +105,7 @@ export function createAdminTopicDownloadRoutes(container: AwilixContainer): Rout
     asyncHandler(async (req, res) => {
       const { questionIds, styleConfig } = req.body as {
         questionIds: string[];
-        styleConfig?: unknown;
+        styleConfig: SearchDocxStyle;
       };
       const id = service.createDocxQuestionJob(questionIds, styleConfig);
       res.status(202).json({ data: { jobId: id, questionCount: questionIds.length } });
