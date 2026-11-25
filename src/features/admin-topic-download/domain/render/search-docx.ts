@@ -36,6 +36,23 @@ function displayTopic(row: QuestionSeedRow): string {
   return (row.subTopic || row.topic || fromSet || row.setTitle || '').slice(0, 160);
 }
 
+/** Split on real newlines so Word renders each line separately (not collapsed). */
+function multilineRuns(
+  text: string,
+  props: { font: string; size: number; color?: string },
+): TextRun[] {
+  return text.split(/\r\n|\r|\n/).map(
+    (line, i) =>
+      new TextRun({
+        font: props.font,
+        size: props.size,
+        ...(props.color ? { color: props.color } : {}),
+        text: line,
+        ...(i > 0 ? { break: 1 } : {}),
+      }),
+  );
+}
+
 /** Distinct public exams with their exact names and dates, in encounter order. */
 function examOccurrences(analysis: QuestionAnalysisDto): string[] {
   const seen = new Set<string>();
@@ -244,15 +261,11 @@ export function buildSearchDocx(
       children.push(
         new Paragraph({
           spacing: { before: 60, after: 30 },
-          children: analysisLines.map(
-            (line) =>
-              new TextRun({
-                text: line + '\n',
-                font,
-                size: theme.sizes.explanationText!,
-                ...color('explanationLabel'),
-              }),
-          ),
+          children: multilineRuns(analysisLines.join('\n'), {
+            font,
+            size: theme.sizes.explanationText!,
+            color: c('explanationLabel') || '',
+          }),
         }),
       );
     }
@@ -263,10 +276,16 @@ export function buildSearchDocx(
           spacing: { before: 40, after: 80 },
           children: [
             new TextRun({
-              text: `ব্যাখ্যা: ${row.explanation.trim()}`,
+              text: 'ব্যাখ্যা: ',
+              bold: true,
               font,
               size: theme.sizes.explanationText!,
-              ...color('explanationText'),
+              ...color('explanationLabel'),
+            }),
+            ...multilineRuns(row.explanation.trim(), {
+              font,
+              size: theme.sizes.explanationText!,
+              color: c('explanationText') || '',
             }),
           ],
         }),
