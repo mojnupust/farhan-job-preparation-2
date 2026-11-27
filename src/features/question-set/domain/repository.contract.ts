@@ -22,6 +22,11 @@ import type {
 export interface QuestionSetRepository {
   findLiveBySubCategoryId(subCategoryId: string): Promise<QuestionSetDto | null>;
   findArchiveBySubCategoryId(subCategoryId: string): Promise<QuestionSetDto[]>;
+  findArchivePage(
+    subCategoryId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<{ items: QuestionSetDto[]; total: number }>;
   findById(id: string): Promise<QuestionSetDto | null>;
   findAllBySubCategoryId(subCategoryId: string, isLive?: boolean): Promise<QuestionSetDto[]>;
   findBySubCategoryIdAndDate(
@@ -69,6 +74,12 @@ export interface QuestionSetRepository {
   // Review & stats
   getReviewQuestions(attemptId: string, userId: string): Promise<ReviewQuestionDto[]>;
   getQuestionsForReview(questionSetId: string, userId: string): Promise<ReviewQuestionDto[]>;
+  getQuestionsForReviewPage(
+    questionSetId: string,
+    userId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<{ items: ReviewQuestionDto[]; total: number }>;
   getQuestionStats(questionId: string): Promise<QuestionStatsDto>;
 
   // Free tier

@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+/** Shared, bounded pagination for public list endpoints. */
+export const listPaginationSchema = z.object({
+  page: z.coerce.number().int().min(1).max(10000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
 export const createQuestionSetSchema = z.object({
   subExamCategoryId: z.string().min(1, 'Sub exam category ID is required'),
   title: z.string().min(1, 'Title is required').max(500),

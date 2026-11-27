@@ -45,6 +45,25 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
     return sets.map(questionSetMapper.toDto);
   }
 
+  async findArchivePage(
+    subCategoryId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<{ items: QuestionSetDto[]; total: number }> {
+    const where = { subExamCategoryId: subCategoryId, isLive: false, isActive: true };
+    const [items, total] = await Promise.all([
+      this.prisma.questionSet.findMany({
+        where,
+        orderBy: { date: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: { _count: { select: { questions: true } } },
+      }),
+      this.prisma.questionSet.count({ where }),
+    ]);
+    return { items: items.map((set) => questionSetMapper.toDto(set)), total };
+  }
+
   async findById(id: string): Promise<QuestionSetDto | null> {
     const set = await this.prisma.questionSet.findUnique({
       where: { id },
@@ -636,6 +655,46 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
       isCorrect: false,
       isFavorite: favoriteSet.has(q.id),
     }));
+  }
+
+  async getQuestionsForReviewPage(
+    questionSetId: string,
+    userId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<{ items: ReviewQuestionDto[]; total: number }> {
+    const where = { questionSetId };
+    const [questions, total] = await Promise.all([
+      this.prisma.question.findMany({
+        where,
+        orderBy: { sortOrder: 'asc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.question.count({ where }),
+    ]);
+    const favorites = await this.prisma.userFavorite.findMany({
+      where: { userId, questionId: { in: questions.map((q) => q.id) } },
+    });
+    const favoriteSet = new Set(favorites.map((f) => f.questionId));
+    return {
+      items: questions.map((q) => ({
+        id: q.id,
+        questionText: q.questionText,
+        optionA: q.optionA,
+        optionB: q.optionB,
+        optionC: q.optionC,
+        optionD: q.optionD,
+        correctAnswer: q.correctAnswer,
+        explanation: q.explanation,
+        subject: q.subject,
+        sortOrder: q.sortOrder,
+        userAnswer: null,
+        isCorrect: false,
+        isFavorite: favoriteSet.has(q.id),
+      })),
+      total,
+    };
   }
 
   async getQuestionStats(questionId: string): Promise<QuestionStatsDto> {

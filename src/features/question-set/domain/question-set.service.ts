@@ -5,6 +5,17 @@ import {
 } from '../../../shared/errors/http-errors.js';
 
 import type { QuestionSetRepository } from './repository.contract.js';
+
+function paginate<T>(data: T[], total: number, page: number, pageSize: number) {
+  return {
+    data,
+    page,
+    pageSize,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
+}
+
 import type {
     AnswerQuestionInput,
     AppSettingsDto,
@@ -35,6 +46,11 @@ export class QuestionSetService {
 
   async getArchiveBySubCategoryId(subCategoryId: string): Promise<QuestionSetDto[]> {
     return this.repository.findArchiveBySubCategoryId(subCategoryId);
+  }
+
+  async getArchivePage(subCategoryId: string, page: number, pageSize: number) {
+    const { items, total } = await this.repository.findArchivePage(subCategoryId, page, pageSize);
+    return paginate(items, total, page, pageSize);
   }
 
   async getAllBySubCategoryId(subCategoryId: string, isLive?: boolean): Promise<QuestionSetDto[]> {
@@ -284,6 +300,14 @@ export class QuestionSetService {
   async getQuestionsForReview(questionSetId: string, userId: string): Promise<ReviewQuestionDto[]> {
     await this.assertCanAccessSet(userId, questionSetId);
     return this.repository.getQuestionsForReview(questionSetId, userId);
+  }
+
+  async getQuestionsForReviewPage(questionSetId: string, userId: string, page: number, pageSize: number) {
+    await this.assertCanAccessSet(userId, questionSetId);
+    const { items, total } = await this.repository.getQuestionsForReviewPage(
+      questionSetId, userId, page, pageSize,
+    );
+    return paginate(items, total, page, pageSize);
   }
 
   async getQuestionStats(questionId: string): Promise<QuestionStatsDto> {

@@ -17,6 +17,7 @@ import {
   bulkUpsertSetsSchema,
   createQuestionSchema,
   createQuestionSetSchema,
+  listPaginationSchema,
   startExamSchema,
   updateAppSettingsSchema,
   updateQuestionSchema,
@@ -156,15 +157,17 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
   // Public: Get archive question sets by sub-category slug
   router.get(
     '/archive/:subCategorySlug',
+    validate({ query: listPaginationSchema }),
     asyncHandler(async (req, res) => {
       const slug = req.params.subCategorySlug!;
+      const { page, pageSize } = req.query as unknown as { page: number; pageSize: number };
       const subCategoryId = await resolveSubCategoryId(slug);
       const data = await cacheService.getOrSet(
-        `question-sets:archive:${slug}`,
-        () => service.getArchiveBySubCategoryId(subCategoryId),
+        `question-sets:archive:${slug}:p${page}:s${pageSize}`,
+        () => service.getArchivePage(subCategoryId, page, pageSize),
         300, // 5 minutes
       );
-      res.json({ data });
+      res.json(data);
     }),
   );
 
@@ -332,7 +335,11 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
   router.get(
     '/review-questions/:questionSetId',
     authenticate,
-    asyncHandler((req, res) => controller.getQuestionsForReview(req, res)),
+    validate({ query: listPaginationSchema }),
+    asyncHandler(async (req, res) => {
+      const { page, pageSize } = req.query as unknown as { page: number; pageSize: number };
+      res.json(await service.getQuestionsForReviewPage(req.params.questionSetId!, req.userId!, page, pageSize));
+    }),
   );
 
   // Auth: Get question stats
