@@ -1,12 +1,14 @@
 {
-  "updatedAt": "2026-11-28T10:49:31.751Z",
-  "totalApplied": 30,
+  "updatedAt": "2026-11-28T11:00:16.055Z",
+  "totalApplied": 40,
   "perPack": {
     "batch_01_uponyas.cjs": 10,
     "batch_02_rabindranath.cjs": 10,
     "batch_03_gadya.cjs": 5,
-    "batch_04_gadya_b.cjs": 5
+    "batch_04_gadya_b.cjs": 5,
+    "batch_05_natok_a.cjs": 5,
+    "batch_05_natok_b.cjs": 5
   },
-  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-handwritten-2026-11-28T10-49-31-499Z.jsonl",
+  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-handwritten-2026-11-28T11-00-15-703Z.jsonl",
   "source": "D:\\products\\farhan-mcq\\ANALYSIS\\manual\\handwritten"
 }
