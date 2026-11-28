@@ -1,0 +1,13 @@
+{
+  "updatedAt": "2026-11-28T08:34:34.817Z",
+  "category": "farhan-mcq-book",
+  "total": 1427,
+  "rewrittenThisRun": 1427,
+  "manualOverrides": 15,
+  "format": "সঠিক উত্তর / ভূমিকা / বিস্তারিত তথ্য (—) / বিভ্রান্তিকর বিকল্প (✗) / উৎস",
+  "historyFile": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\explanations-2026-11-28T08-34-17-841Z.jsonl",
+  "historyKept": 3,
+  "sourceBackup": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\book-explanations-backup.jsonl",
+  "samplesFile": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\final-explanation-samples.json",
+  "errors": []
+}
