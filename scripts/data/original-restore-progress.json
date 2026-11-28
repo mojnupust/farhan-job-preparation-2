@@ -1,0 +1,10 @@
+{
+  "updatedAt": "2026-11-28T14:54:46.463Z",
+  "source": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\book-explanations-backup.jsonl",
+  "originalCount": 1427,
+  "bookQuestionsInDb": 1427,
+  "updated": 1427,
+  "unchanged": 0,
+  "missing": [],
+  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-original-restore-2026-11-28T14-54-39-337Z.jsonl"
+}

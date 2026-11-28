@@ -42,5 +42,8 @@
     "batch_21_bisheshya_b.cjs": 5
   },
   "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-handwritten-2026-11-28T13-22-42-522Z.jsonl",
-  "source": "D:\\products\\farhan-mcq\\ANALYSIS\\manual\\handwritten"
+  "source": "D:\\products\\farhan-mcq\\ANALYSIS\\manual\\handwritten-archived",
+  "status": "superseded",
+  "supersededBy": "scripts/restore_original_explanations.ts",
+  "note": "Hand-written rewrites were discarded on user request. All 1427 questions now use the original explanations from the DB export. Packs archived and injector left with no active entries."
 }
