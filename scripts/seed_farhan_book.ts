@@ -36,6 +36,12 @@ function norm(s: string): string {
     .replace(/[^\p{L}\p{N}]/gu, '').slice(0, 260);
 }
 
+/** Turn escaped "\n" imports into real newlines so the UI can render lines. */
+function normalizeExplanation(value: string | null | undefined): string | null {
+  if (!value) return value ?? null;
+  return value.replace(/\\r\\n/g, '\n').replace(/\\r/g, '\n').replace(/\\n/g, '\n');
+}
+
 const CATEGORY_ID = 'examcat_farhan_mcq_book';
 const CATEGORY_SLUG = 'farhan-mcq-book';
 const DATE = new Date('2026-11-27T00:00:00.000Z');
@@ -120,7 +126,7 @@ async function main() {
         optionA: match?.optionA ?? options[0], optionB: match?.optionB ?? options[1],
         optionC: match?.optionC ?? options[2], optionD: match?.optionD ?? options[3],
         correctAnswer: match?.correctAnswer ?? parsed.letter,
-        explanation: match?.explanation ?? parsed.explanation,
+        explanation: normalizeExplanation(match?.explanation ?? parsed.explanation),
         examName: match?.examName ?? firstExam(bq.exams),
         subject: match?.subject ?? t.topic.split('·')[0]!.trim().slice(0, 190),
         topic: match?.topic ?? t.topic.slice(0, 190),
