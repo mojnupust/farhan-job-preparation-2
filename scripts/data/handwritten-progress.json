@@ -1,0 +1,10 @@
+{
+  "updatedAt": "2026-11-28T08:50:54.967Z",
+  "totalApplied": 20,
+  "perPack": {
+    "batch_01_uponyas.cjs": 10,
+    "batch_02_rabindranath.cjs": 10
+  },
+  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-handwritten-2026-11-28T08-50-54-836Z.jsonl",
+  "source": "D:\\products\\farhan-mcq\\ANALYSIS\\manual\\handwritten"
+}
