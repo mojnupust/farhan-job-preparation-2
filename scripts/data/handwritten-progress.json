@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-28T12:12:16.515Z",
-  "totalApplied": 120,
+  "updatedAt": "2026-11-28T12:21:27.621Z",
+  "totalApplied": 130,
   "perPack": {
     "batch_01_uponyas.cjs": 10,
     "batch_02_rabindranath.cjs": 10,
@@ -23,8 +23,10 @@
     "batch_12_probad_a.cjs": 5,
     "batch_12_probad_b.cjs": 5,
     "batch_13_spell_a.cjs": 5,
-    "batch_13_spell_b.cjs": 5
+    "batch_13_spell_b.cjs": 5,
+    "batch_14_sandhi_a.cjs": 5,
+    "batch_14_sandhi_b.cjs": 5
   },
-  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-handwritten-2026-11-28T12-12-16-099Z.jsonl",
+  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-handwritten-2026-11-28T12-21-27-299Z.jsonl",
   "source": "D:\\products\\farhan-mcq\\ANALYSIS\\manual\\handwritten"
 }
