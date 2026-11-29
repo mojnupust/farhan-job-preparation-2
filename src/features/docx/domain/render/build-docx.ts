@@ -188,18 +188,20 @@ function mcqPageUrl(siteBaseUrl: string, slug: string | null | undefined): strin
 }
 
 /**
- * Splits text on newlines into TextRuns, inserting a line break (`break: 1`)
- * before every line after the first so multi-line explanations render with
- * the same line breaks in Word instead of being collapsed onto one line.
+ * Split on real newlines so Word renders each line separately. The docx
+ * library does not translate `\n` inside TextRun.text into `<w:br/>`, so a
+ * single run would collapse every bullet/newline into one long line.
  */
-function multilineTextRuns(
+function multilineRuns(
   text: string,
-  runProps: { color?: string; font?: string; size?: number },
+  props: { font: string; size: number | undefined; color?: string | undefined },
 ): TextRun[] {
   return text.split(/\r\n|\r|\n/).map(
     (line, i) =>
       new TextRun({
-        ...runProps,
+        font: props.font,
+        ...(props.size !== undefined ? { size: props.size } : {}),
+        ...(props.color !== undefined ? { color: props.color } : {}),
         text: line,
         ...(i > 0 ? { break: 1 } : {}),
       }),
@@ -214,11 +216,19 @@ function explanationBlock(
   if (!opts.showExplanation) return [];
 
   const text = (question.explanation || '').trim();
-  const truncated = text.length > opts.explanationMaxChars;
-  const shown = truncated ? text.slice(0, opts.explanationMaxChars).trimEnd() : text;
+  const limit = opts.explanationMaxChars > 0 ? opts.explanationMaxChars : Number.MAX_SAFE_INTEGER;
+  const truncated = text.length > limit;
+  // Cut at the last line boundary where possible so a truncated note keeps
+  // its structure instead of ending mid-sentence.
+  let shown = truncated ? text.slice(0, limit) : text;
+  if (truncated) {
+    const lastBreak = shown.lastIndexOf('\n');
+    if (lastBreak > limit / 2) shown = shown.slice(0, lastBreak);
+    shown = shown.trimEnd();
+  }
   const url = mcqPageUrl(opts.siteBaseUrl, question.slug);
 
-    const paragraphs: Paragraph[] = [];
+  const paragraphs: Paragraph[] = [];
 
   if (text) {
     paragraphs.push(
@@ -232,7 +242,7 @@ function explanationBlock(
             font: theme.fontBn,
             size: theme.sizes.explanationLabel,
           }),
-          ...multilineTextRuns(truncated ? `${shown} ...` : shown, {
+          ...multilineRuns(truncated ? `${shown} ...` : shown, {
             color: theme.colors.explanationText ?? undefined,
             font: theme.fontBn,
             size: theme.sizes.explanationText,
