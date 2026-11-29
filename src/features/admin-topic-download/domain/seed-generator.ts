@@ -54,13 +54,23 @@ export interface QuestionSeedRow {
 const bn = (n: number | string) => String(n).replace(/[0-9]/g, d => B[d as keyof typeof B] || d);
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
+/** Truncate by UTF-8 bytes: a Bengali character takes 3 bytes, not 1. */
+function truncateBytes(s: string, maxBytes: number): string {
+  const buf = Buffer.from(s, 'utf8');
+  if (buf.length <= maxBytes) return s;
+  return buf.subarray(0, maxBytes).toString('utf8').replace(/\uFFFD$/, '');
+}
+
 export function seedFileName(input: SeedSetInput): string {
   const info = extractExamInfo(input.topics, input.date);
-  // Many sets share the same exam name, sub-category and date. Without a
-  // per-set identifier the generated names collide and JSZip silently keeps
-  // only the last file, so questions go missing from the download.
+  const name = sanitizeFileName(info.name);
+  const sub = sanitizeFileName(input.subCategory);
+  // The topic is often identical to the sub-category; writing it twice can
+  // push the file name past Windows' 255-byte limit and make Explorer reject
+  // the whole zip. Keep one readable prefix and a unique set id.
+  const prefix = sub && sub !== name ? `${name}__${sub}` : name;
   const unique = sanitizeFileName(input.id) || sanitizeFileName(input.title);
-  return `${sanitizeFileName(info.name)}__${sanitizeFileName(input.subCategory)}__${unique}__${isoDate(input.date)}.ts`;
+  return `${truncateBytes(prefix, 90)}__${unique}__${isoDate(input.date)}.ts`;
 }
 
 function q(s: string | null | undefined): string {
