@@ -210,13 +210,24 @@ export class AdminTopicDownloadService {
     try {
       await this.engine.ensureReady();
       const zip = new JSZip();
+      const usedNames = new Map<string, number>();
+      let fileCount = 0;
       for (const setId of setIds) {
         const built = await this.buildSeed(setId);
-        if (built) zip.file(built.fileName, built.content);
+        if (built) {
+          // Safety net: never let two sets overwrite each other in the zip.
+          const seen = usedNames.get(built.fileName) ?? 0;
+          usedNames.set(built.fileName, seen + 1);
+          const name = seen === 0
+            ? built.fileName
+            : built.fileName.replace(/\.ts$/, `_${seen + 1}.ts`);
+          zip.file(name, built.content);
+          fileCount++;
+        }
         job.processed++;
       }
       job.zip = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
-      job.fileName = `ntrca_topic_seed_files_${setIds.length}_sets.zip`;
+      job.fileName = `ntrca_topic_seed_files_${fileCount}_sets.zip`;
       job.status = 'DONE';
     } catch (err) {
       job.status = 'FAILED';

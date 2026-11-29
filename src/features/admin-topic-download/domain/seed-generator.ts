@@ -56,7 +56,11 @@ const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 export function seedFileName(input: SeedSetInput): string {
   const info = extractExamInfo(input.topics, input.date);
-  return `${sanitizeFileName(info.name)}__${sanitizeFileName(input.subCategory)}__${isoDate(input.date)}.ts`;
+  // Many sets share the same exam name, sub-category and date. Without a
+  // per-set identifier the generated names collide and JSZip silently keeps
+  // only the last file, so questions go missing from the download.
+  const unique = sanitizeFileName(input.id) || sanitizeFileName(input.title);
+  return `${sanitizeFileName(info.name)}__${sanitizeFileName(input.subCategory)}__${unique}__${isoDate(input.date)}.ts`;
 }
 
 function q(s: string | null | undefined): string {
