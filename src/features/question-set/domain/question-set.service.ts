@@ -3,6 +3,12 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../../../shared/errors/http-errors.js';
+import {
+  shuffleExamOptions,
+  shuffleOptions,
+  toDisplayedAnswer,
+  toStoredAnswer,
+} from '../../../shared/utils/options-shuffle.js';
 
 import type { QuestionSetRepository } from './repository.contract.js';
 
@@ -14,6 +20,17 @@ function paginate<T>(data: T[], total: number, page: number, pageSize: number) {
     total,
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
   };
+}
+
+/** Shuffle a review view and keep its correct/user letters pointing at the right texts. */
+function shuffleReviewQuestions(questions: ReviewQuestionDto[]): ReviewQuestionDto[] {
+  return questions.map((question) => {
+    const shuffled = shuffleOptions(question);
+    const userAnswer = question.userAnswer
+      ? toDisplayedAnswer(shuffled.optionOrder, question.userAnswer)
+      : null;
+    return { ...shuffled, userAnswer, isCorrect: userAnswer === shuffled.correctAnswer };
+  });
 }
 
 import type {
@@ -214,7 +231,9 @@ export class QuestionSetService {
   async getExamQuestions(questionSetId: string, userId?: string): Promise<ExamQuestionDto[]> {
     if (userId) await this.assertCanAccessSet(userId, questionSetId);
     else await this.getById(questionSetId);
-    return this.repository.getExamQuestions(questionSetId);
+    const questions = await this.repository.getExamQuestions(questionSetId);
+    // Fresh permutation on every request — never cache these DTOs.
+    return questions.map((question) => shuffleExamOptions(question));
   }
 
   async startExam(userId: string, questionSetId: string): Promise<ExamAttemptDto> {
@@ -273,7 +292,9 @@ export class QuestionSetService {
     if (!question) {
       throw new NotFoundError('Question not found');
     }
-    await this.repository.answerQuestion(attemptId, input, question.correctAnswer);
+    // The client sends the displayed position; map it back to the stored letter.
+    const storedAnswer = toStoredAnswer(input.optionOrder, input.selectedAnswer);
+    await this.repository.answerQuestion(attemptId, { ...input, selectedAnswer: storedAnswer }, question.correctAnswer);
   }
 
   async submitExam(attemptId: string, userId: string): Promise<ExamAttemptDto> {
@@ -294,12 +315,12 @@ export class QuestionSetService {
   // --- Review & stats ---
 
   async getReviewQuestions(attemptId: string, userId: string): Promise<ReviewQuestionDto[]> {
-    return this.repository.getReviewQuestions(attemptId, userId);
+    return shuffleReviewQuestions(await this.repository.getReviewQuestions(attemptId, userId));
   }
 
   async getQuestionsForReview(questionSetId: string, userId: string): Promise<ReviewQuestionDto[]> {
     await this.assertCanAccessSet(userId, questionSetId);
-    return this.repository.getQuestionsForReview(questionSetId, userId);
+    return shuffleReviewQuestions(await this.repository.getQuestionsForReview(questionSetId, userId));
   }
 
   async getQuestionsForReviewPage(questionSetId: string, userId: string, page: number, pageSize: number) {
@@ -307,7 +328,7 @@ export class QuestionSetService {
     const { items, total } = await this.repository.getQuestionsForReviewPage(
       questionSetId, userId, page, pageSize,
     );
-    return paginate(items, total, page, pageSize);
+    return paginate(shuffleReviewQuestions(items), total, page, pageSize);
   }
 
   async getQuestionStats(questionId: string): Promise<QuestionStatsDto> {

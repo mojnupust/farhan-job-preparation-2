@@ -283,18 +283,14 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
 
   // --- Exam flow ---
 
-  // Auth: Get exam questions (hides answers). Access is checked BEFORE the shared cache.
+  // Auth: Get exam questions (hides answers). Not cached — options are
+  // re-shuffled by the service on every request.
   router.get(
     '/exam-questions/:questionSetId',
     authenticate,
     asyncHandler(async (req, res) => {
       const questionSetId = req.params.questionSetId!;
-      await service.assertCanAccessSet(req.userId!, questionSetId);
-      const data = await cacheService.getOrSet(
-        `question-sets:exam-questions:${questionSetId}`,
-        () => service.getExamQuestions(questionSetId),
-        1800, // 30 minutes
-      );
+      const data = await service.getExamQuestions(questionSetId, req.userId!);
       res.json({ data });
     }),
   );

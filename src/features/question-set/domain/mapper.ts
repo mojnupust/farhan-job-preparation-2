@@ -61,6 +61,7 @@ export const questionMapper = {
       optionB: entity.optionB,
       optionC: entity.optionC,
       optionD: entity.optionD,
+      optionOrder: 'ABCD',
       subject: entity.subject,
       sortOrder: entity.sortOrder,
     };

@@ -74,6 +74,7 @@ export const updateQuestionSchema = z.object({
 export const answerQuestionSchema = z.object({
   questionId: z.string().min(1, 'Question ID is required'),
   selectedAnswer: answerEnum,
+  optionOrder: z.string().regex(/^[ABCD]{4}$/).optional(),
 });
 
 export const startExamSchema = z.object({

@@ -6,7 +6,7 @@ import type { DocxGenerationJobData } from '../features/docx/infra/docx-queue.js
 
 export function createDocxJobProcessor(service: DocxService, logger: Logger) {
   return async function processDocxGenerationJob(job: Job<DocxGenerationJobData>): Promise<void> {
-    const { jobId, questionSetIds, setsHash, styleConfigId } = job.data;
+    const { jobId, questionSetIds, setsHash, styleConfigId, nonce } = job.data;
     logger.info({ jobId, setCount: questionSetIds.length, styleConfigId }, 'Docx generation started');
 
     const repository = service.getRepository();
@@ -20,6 +20,7 @@ export function createDocxJobProcessor(service: DocxService, logger: Logger) {
       const { buffer, questionCount, fileKey } = await service.buildDocxBuffer(
         questionSetIds,
         styleConfigId,
+        nonce,
       );
 
       await repository.updateJobProgress(jobId, 85);

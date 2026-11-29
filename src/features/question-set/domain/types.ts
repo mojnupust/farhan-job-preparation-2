@@ -156,6 +156,8 @@ export interface ExamQuestionDto {
   optionB: string;
   optionC: string;
   optionD: string;
+  /** Original keys in displayed order — echoed back when answering so grading can map it. */
+  optionOrder: string;
   subject: string | null;
   sortOrder: number;
 }
@@ -233,7 +235,8 @@ export interface ExamAttemptDto {
 
 export interface AnswerQuestionInput {
   questionId: string;
-  selectedAnswer: string; // A, B, C, D
+  selectedAnswer: string; // displayed position: A, B, C, D
+  optionOrder?: string; // permutation token from the exam question view
 }
 
 // --- Review types ---

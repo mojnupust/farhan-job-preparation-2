@@ -1,5 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import type { Queue } from 'bullmq';
 import { Packer } from 'docx';
+
+import { shuffleOptions } from '../../../shared/utils/options-shuffle.js';
 
 import {
   DOCX_JOB_STALE_MESSAGE,
@@ -41,7 +44,10 @@ export class DocxService {
       throw new NotFoundError('One or more question sets were not found');
     }
 
-    const setsHash = hashQuestionSetIds(questionSetIds);
+    // Every generation must be a fresh export: the nonce makes the hash,
+    // stored object and document row unique, so options can be re-shuffled.
+    const nonce = randomUUID();
+    const setsHash = hashQuestionSetIds([...questionSetIds, nonce]);
     const configHash = hashDocxStyleConfig(input.styleConfig);
     const styleConfig =
       (await this.repository.findStyleConfigByHash(configHash)) ??
@@ -71,7 +77,7 @@ export class DocxService {
     });
     await this.queue.add(
       DOCX_GENERATE_JOB_NAME,
-      { jobId: job.id, questionSetIds, setsHash, styleConfigId: styleConfig.id },
+      { jobId: job.id, questionSetIds, setsHash, styleConfigId: styleConfig.id, nonce },
       { jobId: job.id },
     );
 
@@ -132,8 +138,9 @@ export class DocxService {
   async buildDocxBuffer(
     questionSetIds: string[],
     styleConfigId: string,
+    nonce?: string,
   ): Promise<{ buffer: Buffer; questionCount: number; fileKey: string; setsHash: string }> {
-    const setsHash = hashQuestionSetIds(questionSetIds);
+    const setsHash = hashQuestionSetIds(nonce ? [...questionSetIds, nonce] : questionSetIds);
     const styleConfig = await this.repository.findStyleConfigById(styleConfigId);
     if (!styleConfig) throw new Error(`Style config ${styleConfigId} not found`);
 
@@ -152,7 +159,9 @@ export class DocxService {
         throw new Error(`Question set ${questionSetId} has no questions`);
       }
 
-      sets.push({ meta, questions });
+      // Backend-side option shuffle for every generated document. The answer
+      // letter is remapped with the texts so the printed key stays correct.
+      sets.push({ meta, questions: questions.map(shuffleOptions) });
       questionCount += questions.length;
 
       const progress = Math.round(((i + 1) / questionSetIds.length) * 80);

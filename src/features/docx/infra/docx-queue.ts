@@ -9,6 +9,8 @@ export interface DocxGenerationJobData {
   questionSetIds: string[];
   setsHash: string;
   styleConfigId: string;
+  /** Per-generation nonce so every export is freshly shuffled and stored. */
+  nonce: string;
 }
 
 export function createDocxQueue(connection: Redis): Queue<DocxGenerationJobData> {

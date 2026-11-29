@@ -153,8 +153,8 @@ async function main() {
   }
   console.log(`   downloaded ${buf.length} bytes — valid ZIP/docx signature OK\n`);
 
-  console.log('5. Cache hit check (same sets + style)');
-  const { data: gen2 } = await api<{ data: { cached: boolean; document?: { id: string } } }>(
+  console.log('5. Fresh export check (options are re-shuffled every generation)');
+  const { data: gen2 } = await api<{ data: { cached: boolean; jobId?: string } }>(
     '/v1/docs/generate',
     token,
     {
@@ -162,10 +162,10 @@ async function main() {
       body: JSON.stringify({ questionSetIds, styleConfig: STYLE }),
     },
   );
-  if (!gen2.cached || gen2.document?.id !== documentId) {
-    throw new Error('Expected cache hit on second generate with identical config');
+  if (gen2.cached || !gen2.jobId) {
+    throw new Error('Expected a fresh generation job on the second request');
   }
-  console.log('   cache hit confirmed\n');
+  console.log('   fresh job queued (no cache hit)\n');
 
   console.log('✅ All docx smoke tests passed.');
 }
