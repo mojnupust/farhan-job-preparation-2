@@ -1,5 +1,6 @@
 import type { Question, QuestionSet } from '@prisma/client';
 
+import { normalizePreviousYearExams } from '../../../shared/utils/previous-year-exams.js';
 import type { ExamQuestionDto, QuestionDto, QuestionSetDto } from './types.js';
 
 type QuestionSetWithCount = QuestionSet & { _count?: { questions: number } };
@@ -49,6 +50,7 @@ export const questionMapper = {
       subTopic: entity.subTopic,
       slug: entity.slug,
       frequencyTag: entity.frequencyTag,
+      previousYearExams: normalizePreviousYearExams(entity.previousYearExams),
       sortOrder: entity.sortOrder,
     };
   },
@@ -63,6 +65,7 @@ export const questionMapper = {
       optionD: entity.optionD,
       optionOrder: 'ABCD',
       subject: entity.subject,
+      previousYearExams: normalizePreviousYearExams(entity.previousYearExams),
       sortOrder: entity.sortOrder,
     };
   },

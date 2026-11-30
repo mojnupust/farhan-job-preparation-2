@@ -7,6 +7,7 @@ import { authenticate, authorize } from '../../../../infrastructure/middleware/a
 import { validate } from '../../../../infrastructure/middleware/validate.js';
 import { NotFoundError } from '../../../../shared/errors/http-errors.js';
 import { asyncHandler } from '../../../../shared/utils/async-handler.js';
+import { normalizePreviousYearExams } from '../../../../shared/utils/previous-year-exams.js';
 import { QuestionSetService } from '../../domain/question-set.service.js';
 import { QuestionSetPrismaRepository } from '../../infra/question-set.prisma-repository.js';
 import {
@@ -104,6 +105,7 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
           correctAnswer: question.correctAnswer,
           subject: question.subject,
           topic: question.topic,
+          previousYearExams: normalizePreviousYearExams(question.previousYearExams),
           slug: question.slug,
           subExamCategoryName: question.questionSet.subExamCategory.name,
           subExamCategorySlug: question.questionSet.subExamCategory.slug,
@@ -414,6 +416,7 @@ export function createQuestionSetRoutes(container: AwilixContainer): Router {
         explanation: q.explanation,
         subject: q.subject,
         topic: q.topic,
+        previousYearExams: normalizePreviousYearExams(q.previousYearExams),
         sortOrder: q.sortOrder,
         userAnswer: null,
         isCorrect: false,

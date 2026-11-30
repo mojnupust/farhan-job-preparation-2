@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 
+import { normalizePreviousYearExams } from '../../../shared/utils/previous-year-exams.js';
 import { questionMapper, questionSetMapper } from '../domain/mapper.js';
 import type { QuestionSetRepository } from '../domain/repository.contract.js';
 import type {
@@ -464,6 +465,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
       topic: question.topic,
       subTopic: question.subTopic,
       frequencyTag: question.frequencyTag,
+      previousYearExams: normalizePreviousYearExams(question.previousYearExams),
       questionSetId: questionSet.id,
       questionSetTitle: questionSet.title,
       examCategoryName: examCategory.name,
@@ -617,6 +619,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
         correctAnswer: q.correctAnswer,
         explanation: q.explanation,
         subject: q.subject,
+        previousYearExams: normalizePreviousYearExams(q.previousYearExams),
         sortOrder: q.sortOrder,
         userAnswer: answer?.selectedAnswer ?? null,
         isCorrect: answer?.isCorrect ?? false,
@@ -650,6 +653,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
       correctAnswer: q.correctAnswer,
       explanation: q.explanation,
       subject: q.subject,
+      previousYearExams: normalizePreviousYearExams(q.previousYearExams),
       sortOrder: q.sortOrder,
       userAnswer: null,
       isCorrect: false,
@@ -688,6 +692,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
         correctAnswer: q.correctAnswer,
         explanation: q.explanation,
         subject: q.subject,
+        previousYearExams: normalizePreviousYearExams(q.previousYearExams),
         sortOrder: q.sortOrder,
         userAnswer: null,
         isCorrect: false,
@@ -845,6 +850,7 @@ export class QuestionSetPrismaRepository implements QuestionSetRepository {
       correctAnswer: q.correctAnswer,
       explanation: q.explanation,
       subject: q.subject,
+      previousYearExams: normalizePreviousYearExams(q.previousYearExams),
       sortOrder: q.sortOrder,
       userAnswer: null,
       isCorrect: false,

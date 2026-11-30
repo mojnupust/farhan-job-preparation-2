@@ -97,6 +97,8 @@ export interface SubjectWiseMark {
 
 // --- Question types ---
 
+import type { PreviousYearExam } from '../../../shared/utils/previous-year-exams.js';
+
 export interface QuestionDto {
   id: string;
   questionSetId: string;
@@ -113,6 +115,7 @@ export interface QuestionDto {
   subTopic: string | null;
   slug: string | null;
   frequencyTag: string | null;
+  previousYearExams: PreviousYearExam[];
   sortOrder: number;
 }
 
@@ -131,6 +134,7 @@ export interface PublicQuestionDto {
   topic: string | null;
   subTopic: string | null;
   frequencyTag: string | null;
+  previousYearExams: PreviousYearExam[];
   questionSetId: string;
   questionSetTitle: string;
   examCategoryName: string;
@@ -159,6 +163,7 @@ export interface ExamQuestionDto {
   /** Original keys in displayed order — echoed back when answering so grading can map it. */
   optionOrder: string;
   subject: string | null;
+  previousYearExams: PreviousYearExam[];
   sortOrder: number;
 }
 
@@ -251,6 +256,7 @@ export interface ReviewQuestionDto {
   correctAnswer: string;
   explanation: string | null;
   subject: string | null;
+  previousYearExams: PreviousYearExam[];
   sortOrder: number;
   userAnswer: string | null;
   isCorrect: boolean;
