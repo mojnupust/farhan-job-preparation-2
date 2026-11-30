@@ -73,6 +73,14 @@ export class DocxPrismaRepository implements DocxRepository {
     return count;
   }
 
+  async getQuestionSetFreeFlags(questionSetIds: string[]): Promise<Map<string, boolean>> {
+    const rows = await this.prisma.questionSet.findMany({
+      where: { id: { in: questionSetIds } },
+      select: { id: true, isFree: true },
+    });
+    return new Map(rows.map((r) => [r.id, r.isFree]));
+  }
+
   async getQuestionsForSet(questionSetId: string): Promise<QuestionForDocx[]> {
     const questions = await this.prisma.question.findMany({
       where: { questionSetId },

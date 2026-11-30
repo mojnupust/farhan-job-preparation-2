@@ -9,10 +9,11 @@ import { minioConfig } from '../../../../config/minio.js';
 import {
   authenticate,
   authorize,
-  optionalAuthenticate,
 } from '../../../../infrastructure/middleware/authenticate.js';
 import { validate } from '../../../../infrastructure/middleware/validate.js';
 import { asyncHandler } from '../../../../shared/utils/async-handler.js';
+import { QuestionSetService } from '../../../question-set/domain/question-set.service.js';
+import { QuestionSetPrismaRepository } from '../../../question-set/infra/question-set.prisma-repository.js';
 import { DocxService } from '../../domain/docx.service.js';
 import type { DocxGenerationJobData } from '../../infra/docx-queue.js';
 import { DocxStorageService } from '../../infra/docx-storage.service.js';
@@ -21,14 +22,14 @@ import { documentIdParamsSchema, generateDocxSchema, jobIdParamsSchema } from '.
 
 import { DocxController } from './docx.controller.js';
 
-// This feature is public: anyone can generate a branded docx for free. Limit
-// generation attempts per IP to protect the worker/storage from abuse.
+// Members-only feature: limit generation attempts per user to protect the
+// worker/storage from abuse (IP is only a fallback before authentication).
 const generateLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => ipKeyGenerator(req.ip),
+  keyGenerator: (req) => req.userId ?? ipKeyGenerator(req.ip ?? 'unknown'),
   message: { error: 'Too many docx generation requests. Please try again later.' },
 });
 
@@ -41,11 +42,12 @@ export function createDocxRoutes(container: AwilixContainer): Router {
 
   const repository = new DocxPrismaRepository(prisma);
   const storage = new DocxStorageService(minioClient, minioConfig.bucket);
-  const service = new DocxService(repository, docxQueue, storage);
+  const accessService = new QuestionSetService(new QuestionSetPrismaRepository(prisma));
+  const service = new DocxService(repository, docxQueue, storage, accessService);
   const controller = new DocxController(service);
 
-  // Feature is public — attach the user when a token is present, but don't require one.
-  router.use(optionalAuthenticate);
+  // DOCX generation, job status and downloads are available to logged-in users only.
+  router.use(authenticate);
 
   router.post(
     '/generate',

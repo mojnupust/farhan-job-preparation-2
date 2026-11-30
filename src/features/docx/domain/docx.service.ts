@@ -8,9 +8,10 @@ import {
   DOCX_JOB_STALE_MESSAGE,
   DOCX_JOB_STALE_MS,
 } from '../../../shared/constants/docx.constants.js';
-import { BadRequestError, NotFoundError } from '../../../shared/errors/http-errors.js';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../../shared/errors/http-errors.js';
 import type { DocxGenerationJobData } from '../infra/docx-queue.js';
 import { DOCX_GENERATE_JOB_NAME } from '../infra/docx-queue.js';
+import type { QuestionSetService } from '../../question-set/domain/question-set.service.js';
 import type { DocxStorageService } from '../infra/docx-storage.service.js';
 
 import { buildDocument } from './render/build-docx.js';
@@ -31,9 +32,14 @@ export class DocxService {
     private readonly repository: DocxRepository,
     private readonly queue: Queue<DocxGenerationJobData>,
     private readonly storage: DocxStorageService,
+    private readonly accessService?: QuestionSetService,
   ) {}
 
-  async generate(userId: string | null, input: GenerateDocxInput): Promise<GenerateDocxResult> {
+  async generate(
+    userId: string,
+    input: GenerateDocxInput,
+    bypassQuota = false,
+  ): Promise<GenerateDocxResult> {
     const questionSetIds = [...new Set(input.questionSetIds)];
     if (questionSetIds.length === 0) {
       throw new BadRequestError('Select at least one question set');
@@ -42,6 +48,25 @@ export class DocxService {
     const foundCount = await this.repository.countQuestionSets(questionSetIds);
     if (foundCount !== questionSetIds.length) {
       throw new NotFoundError('One or more question sets were not found');
+    }
+
+    // DOCX is a member feature. Apply the same 5-set free trial used by exams:
+    // every selected set must be unlocked, and the number of paid sets must fit
+    // in the remaining quota. Generating does not consume a trial slot.
+    if (this.accessService && !bypassQuota) {
+      const status = await this.accessService.getFreeTierStatus(userId);
+      if (!status.hasActivePackage) {
+        const flags = await this.repository.getQuestionSetFreeFlags(questionSetIds);
+        const paidCount = questionSetIds.filter((id) => !flags.get(id)).length;
+        if (paidCount > status.remaining) {
+          throw new ForbiddenError(
+            `আপনার ফ্রি কোটায় ${status.remaining}টি পেইড প্রশ্নসেট বাকি আছে। আরো জন্য প্যাকেজ কিনুন।`,
+          );
+        }
+        for (const setId of questionSetIds) {
+          await this.accessService.assertCanAccessSet(setId, userId);
+        }
+      }
     }
 
     // Every generation must be a fresh export: the nonce makes the hash,
@@ -54,7 +79,7 @@ export class DocxService {
       (await this.repository.createStyleConfig({
         ...input.styleConfig,
         configHash,
-        createdBy: userId ?? (await this.repository.resolvePublicCreatorId()),
+        createdBy: userId,
       }));
 
     const existingDoc = await this.repository.findDocumentBySetsAndStyle(setsHash, styleConfig.id);

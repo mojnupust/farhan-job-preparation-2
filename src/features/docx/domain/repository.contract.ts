@@ -29,6 +29,8 @@ export interface CreateDocxDocumentInput {
 
 export interface DocxRepository {
   countQuestionSets(questionSetIds: string[]): Promise<number>;
+  /** Whether each selected set is free — used to apply the 5-set free trial. */
+  getQuestionSetFreeFlags(questionSetIds: string[]): Promise<Map<string, boolean>>;
   getQuestionsForSet(questionSetId: string): Promise<QuestionForDocx[]>;
   getQuestionSetMeta(
     questionSetId: string,

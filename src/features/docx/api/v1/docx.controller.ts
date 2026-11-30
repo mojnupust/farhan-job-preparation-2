@@ -8,9 +8,9 @@ export class DocxController {
   constructor(private readonly service: DocxService) {}
 
   async generate(req: Request, res: Response): Promise<void> {
-    const userId = req.userId ?? null;
+    const userId = req.userId!;
     const input = req.body as GenerateDocxInput;
-    const result = await this.service.generate(userId, input);
+    const result = await this.service.generate(userId, input, req.userRole === 'ADMIN');
     res.status(HttpStatus.OK).json({ data: result });
   }
 
