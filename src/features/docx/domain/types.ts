@@ -69,6 +69,8 @@ export interface DocxExportResult {
   document: DocxDocumentDto;
 }
 
+import type { PreviousYearExam } from '../../../shared/utils/previous-year-exams.js';
+
 export interface QuestionForDocx {
   id: string;
   questionText: string;
@@ -78,6 +80,7 @@ export interface QuestionForDocx {
   optionD: string;
   correctAnswer: string;
   explanation: string | null;
+  previousYearExams: PreviousYearExam[];
   slug: string | null;
   sortOrder: number;
 }

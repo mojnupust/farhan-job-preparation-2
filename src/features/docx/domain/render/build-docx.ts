@@ -13,6 +13,7 @@ import {
   UnderlineType,
 } from 'docx';
 
+import type { PreviousYearExam } from '../../../../shared/utils/previous-year-exams.js';
 import type { DocxBuildOptions, DocxSetInput, QuestionForDocx } from '../types.js';
 
 import { optionLetterFor, toBengaliNumber } from './bengali-utils.js';
@@ -208,6 +209,40 @@ function multilineRuns(
   );
 }
 
+/** A compact tag line under the question: previous exam names with their year. */
+function previousExamTagParagraph(
+  theme: ReturnType<typeof buildTheme>,
+  exams: PreviousYearExam[] | undefined,
+): Paragraph | null {
+  const list = (exams ?? []).filter((item) => item.examName);
+  if (list.length === 0) return null;
+
+  const children: TextRun[] = [
+    new TextRun({
+      text: 'পূর্ববর্তী পরীক্ষা: ',
+      bold: true,
+      ...(theme.colors.explanationLabel ? { color: theme.colors.explanationLabel } : {}),
+      font: theme.fontBn,
+      ...(theme.sizes.previousExamTag !== undefined ? { size: theme.sizes.previousExamTag } : {}),
+    }),
+  ];
+  list.forEach((item, i) => {
+    if (i > 0) children.push(new TextRun({ text: '  ' }));
+    const year = item.examDate.match(/(?:19|20)\d{2}/)?.[0] ?? '';
+    children.push(
+      new TextRun({
+        text: `${item.examName}${year ? ` (${year})` : ''}`,
+        ...(theme.colors.previousExamTagText ? { color: theme.colors.previousExamTagText } : {}),
+        font: theme.fontBn,
+        ...(theme.sizes.previousExamTag !== undefined ? { size: theme.sizes.previousExamTag } : {}),
+        ...shadingIfAny(theme.colors.previousExamTagBg),
+      }),
+    );
+  });
+
+  return new Paragraph({ spacing: { after: 80 }, children });
+}
+
 function explanationBlock(
   theme: ReturnType<typeof buildTheme>,
   question: QuestionForDocx,
@@ -226,6 +261,10 @@ function explanationBlock(
     if (lastBreak > limit / 2) shown = shown.slice(0, lastBreak);
     shown = shown.trimEnd();
   }
+  // A full-length explanation (2000+ chars or unlimited) already contains the
+  // whole note, so no "read online" link is needed.
+  const fullExplanation = opts.explanationMaxChars === 0 || opts.explanationMaxChars >= 2000;
+  const showLink = Boolean(question.slug) && !fullExplanation;
   const url = mcqPageUrl(opts.siteBaseUrl, question.slug);
 
   const paragraphs: Paragraph[] = [];
@@ -233,7 +272,7 @@ function explanationBlock(
   if (text) {
     paragraphs.push(
       new Paragraph({
-        spacing: { before: 40, after: truncated || question.slug ? 20 : 140 },
+        spacing: { before: 40, after: truncated || showLink ? 20 : 140 },
         children: [
           new TextRun({
             text: 'ব্যাখ্যা: ',
@@ -252,7 +291,7 @@ function explanationBlock(
     );
   }
 
-  if (question.slug) {
+  if (showLink) {
     paragraphs.push(
       new Paragraph({
         spacing: { after: 140 },
@@ -394,9 +433,11 @@ function questionBlock(
     );
   }
 
+  const tagParagraph = previousExamTagParagraph(theme, question.previousYearExams);
+
   paragraphs.push(...explanationBlock(theme, question, explanationOpts));
 
-  return [questionParagraph, ...paragraphs];
+  return [questionParagraph, ...(tagParagraph ? [tagParagraph] : []), ...paragraphs];
 }
 
 export function buildDocument(sets: DocxSetInput[], opts: DocxBuildOptions): Document {

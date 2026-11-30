@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { DocxStyleConfigFields } from './types.js';
 
 /** Bump when the DOCX renderer changes, so cached files are rebuilt. */
-const RENDER_VERSION = 'v2-multiline-explanation';
+const RENDER_VERSION = 'v3-previous-exam-tags';
 
 export function hashDocxStyleConfig(styleConfig: DocxStyleConfigFields): string {
   const normalized = {

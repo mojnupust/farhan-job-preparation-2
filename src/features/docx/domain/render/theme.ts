@@ -21,6 +21,7 @@ const BASE_SIZES_HALF_PT = {
   explanationLabel: 20,
   explanationText: 20,
   explanationLink: 20,
+  previousExamTag: 16,
 };
 const BASE_QUESTION_TEXT_PT = BASE_SIZES_HALF_PT.questionText / 2;
 
@@ -40,6 +41,8 @@ const COLORFUL_COLORS = {
   explanationLabel: '184A6B',
   explanationText: '333333',
   explanationLink: '1155CC',
+  previousExamTagBg: 'E8E3F6',
+  previousExamTagText: '4527A0',
 };
 
 const PLAIN_COLORS: Record<string, string | null> = {
@@ -58,6 +61,8 @@ const PLAIN_COLORS: Record<string, string | null> = {
   explanationLabel: '000000',
   explanationText: '000000',
   explanationLink: '000000',
+  previousExamTagBg: null,
+  previousExamTagText: '000000',
 };
 
 const COLORFUL_ACCENTS = ['0F6E5B', '2E5FA3', 'B5541A', '8E24AA', '2E7D32', 'AD1457'];

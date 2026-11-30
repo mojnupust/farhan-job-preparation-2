@@ -6,6 +6,7 @@ import {
   PUBLIC_DOCX_CREATOR_MOBILE,
   PUBLIC_DOCX_CREATOR_NAME,
 } from '../../../shared/constants/docx.constants.js';
+import { normalizePreviousYearExams } from '../../../shared/utils/previous-year-exams.js';
 import { docxDocumentMapper, docxJobMapper, docxStyleConfigMapper } from '../domain/mapper.js';
 import type {
   CreateDocxDocumentInput,
@@ -86,6 +87,7 @@ export class DocxPrismaRepository implements DocxRepository {
       optionD: q.optionD,
       correctAnswer: q.correctAnswer,
       explanation: q.explanation,
+      previousYearExams: normalizePreviousYearExams(q.previousYearExams),
       slug: q.slug,
       sortOrder: q.sortOrder,
     }));
