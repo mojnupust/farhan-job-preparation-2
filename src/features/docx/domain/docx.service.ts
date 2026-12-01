@@ -164,6 +164,7 @@ export class DocxService {
     questionSetIds: string[],
     styleConfigId: string,
     nonce?: string,
+    showPreviousExamTags = true,
   ): Promise<{ buffer: Buffer; questionCount: number; fileKey: string; setsHash: string }> {
     const setsHash = hashQuestionSetIds(nonce ? [...questionSetIds, nonce] : questionSetIds);
     const styleConfig = await this.repository.findStyleConfigById(styleConfigId);
@@ -205,6 +206,7 @@ export class DocxService {
       showExplanation: styleConfig.showExplanation,
       explanationMaxChars: styleConfig.explanationMaxChars,
       siteBaseUrl: styleConfig.siteBaseUrl,
+      showPreviousExamTags,
     });
 
     const buffer = await Packer.toBuffer(doc);

@@ -329,6 +329,7 @@ function questionBlock(
   contentWidth: number,
   showAnswer: boolean,
   explanationOpts: Pick<DocxBuildOptions, 'showExplanation' | 'explanationMaxChars' | 'siteBaseUrl'>,
+  showPreviousExamTags: boolean,
 ) {
   const accent = theme.questionAccents[index % theme.questionAccents.length]!;
   const number = toBengaliNumber(index + 1);
@@ -433,7 +434,9 @@ function questionBlock(
     );
   }
 
-  const tagParagraph = previousExamTagParagraph(theme, question.previousYearExams);
+  const tagParagraph = showPreviousExamTags
+    ? previousExamTagParagraph(theme, question.previousYearExams)
+    : null;
 
   paragraphs.push(...explanationBlock(theme, question, explanationOpts));
 
@@ -468,7 +471,15 @@ export function buildDocument(sets: DocxSetInput[], opts: DocxBuildOptions): Doc
 
     set.questions.forEach((q, i) => {
       body.push(
-        ...questionBlock(theme, q, i, contentWidth, Boolean(opts.showAnswer), explanationOpts),
+        ...questionBlock(
+          theme,
+          q,
+          i,
+          contentWidth,
+          Boolean(opts.showAnswer),
+          explanationOpts,
+          opts.showPreviousExamTags !== false,
+        ),
       );
     });
   });

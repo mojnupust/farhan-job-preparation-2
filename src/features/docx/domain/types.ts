@@ -96,4 +96,7 @@ export interface DocxSetInput {
   questions: QuestionForDocx[];
 }
 
-export interface DocxBuildOptions extends DocxStyleConfigFields {}
+export interface DocxBuildOptions extends DocxStyleConfigFields {
+  /** Toggle the previous-exam tag line in exported documents. */
+  showPreviousExamTags?: boolean;
+}

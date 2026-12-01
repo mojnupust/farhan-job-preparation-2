@@ -18,7 +18,7 @@ const CATEGORY_ID = 'examcat_farhan_mcq_book';
 
 const styleFields = {
   templateStyle: 'COLORFUL' as const,
-  columnCount: 1 as const,
+  columnCount: 2 as const,
   fontSizePt: null,
   fontBn: 'Kalpurush',
   brandName: 'Farhan MCQ',
@@ -83,9 +83,21 @@ for (const sub of subCategories) {
   const { buffer, questionCount } = await service.buildDocxBuffer(
     sub.questionSets.map((s) => s.id),
     styleConfig.id,
+    undefined,
+    false, // no previous-exam tags in the book booklets
   );
   const file = `${safeFileName(sub.name)}.docx`;
-  fs.writeFileSync(path.join(OUT_DIR, file), buffer);
+  const target = path.join(OUT_DIR, file);
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    try {
+      fs.writeFileSync(target, buffer);
+      break;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (attempt === 10 || (code !== 'EBUSY' && code !== 'EPERM')) throw e;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
   written.push({ file, subCategory: sub.name, sets: sub.questionSets.length, bytes: buffer.length });
   console.log(`[WRITE] ${file} — ${sub.questionSets.length} set(s), ${questionCount} questions`);
 }
@@ -97,9 +109,12 @@ const summary = {
   totalSets: written.reduce((a, w) => a + w.sets, 0),
   totalBytes: written.reduce((a, w) => a + w.bytes, 0),
   styleConfig: {
+    templateStyle: styleFields.templateStyle,
+    columnCount: styleFields.columnCount,
     showAnswer: styleFields.showAnswer,
     showExplanation: styleFields.showExplanation,
     explanationMaxChars: styleFields.explanationMaxChars,
+    showPreviousExamTags: false,
   },
 };
 fs.writeFileSync(path.join(OUT_DIR, 'export-summary.json'), JSON.stringify(summary, null, 2));
