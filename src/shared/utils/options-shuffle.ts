@@ -43,10 +43,11 @@ export function shuffleOptions<T extends OptionTexts & { correctAnswer: string }
 ): T & { optionOrder: string } {
   const originalCorrect = OPTION_KEYS.indexOf(question.correctAnswer as OptionKey);
   const order = randomOrder();
-  return {
-    ...applyOrder(question, order),
-    correctAnswer: OPTION_KEYS[order.indexOf(originalCorrect)]!,
-  };
+  const correctAnswer =
+    originalCorrect < 0
+      ? question.correctAnswer // cancelled question / no valid key — leave as-is
+      : OPTION_KEYS[order.indexOf(originalCorrect)]!;
+  return { ...applyOrder(question, order), correctAnswer };
 }
 
 /** Translate the displayed letter into the stored letter using the token. */
