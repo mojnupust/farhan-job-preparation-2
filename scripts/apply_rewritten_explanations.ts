@@ -34,13 +34,8 @@ function loadRewrites(): Map<string, string> {
 }
 
 function assertFormat(slug: string, text: string) {
-  const lines = text.trim().split('\n');
-  const cancelled = (lines[0] ?? '').startsWith('সঠিক উত্তর: (—) ');
-  if (cancelled) {
-    if (!lines[0]!.includes('প্রশ্নটি বাতিল')) throw new Error(`${slug}: bad cancelled answer line`);
-  } else if (!/^সঠিক উত্তর: \([কখগঘ]\) /.test(lines[0] ?? '')) {
-    throw new Error(`${slug}: bad answer line`);
-  }
+  if (/^সঠিক উত্তর:/.test(text)) throw new Error(`${slug}: answer line should not be present`);
+  const cancelled = text.includes('প্রশ্নটি বাতিল');
   if (!text.includes('সম্পর্কে বিস্তারিত তথ্য:')) throw new Error(`${slug}: missing detail heading`);
   if (!text.includes('বিভ্রান্তিকর অপশনগুলো বিশ্লেষণ:')) throw new Error(`${slug}: missing wrong-option section`);
   if ((text.match(/^❏ /gm) || []).length < 3) throw new Error(`${slug}: too few facts`);

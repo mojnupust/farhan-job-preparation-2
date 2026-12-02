@@ -1,0 +1,10 @@
+{
+  "updatedAt": "2026-12-02T01:30:23.247Z",
+  "bookQuestions": 1427,
+  "explanationsChanged": 1427,
+  "optionQuestionsChanged": 360,
+  "optionValuesChanged": 1440,
+  "remainingLabels": 0,
+  "remainingOptions": 0,
+  "snapshot": "D:\\products\\farhan-mcq\\backend\\scripts\\data\\explanation-history\\before-book-cleanup-2026-12-02T01-30-15-355Z.jsonl"
+}
