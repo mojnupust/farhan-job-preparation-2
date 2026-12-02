@@ -12,7 +12,10 @@ const COLOUR_SRC = path.join(DIR, 'Farhan MCQ Book — Complete.before-plain-red
 const COLOUR_OUT = path.join(DIR, 'Farhan MCQ Book — Complete (Colour).docx');
 const BW_OUT = path.join(DIR, 'Farhan MCQ Book — Complete (Black & White).docx');
 
-const zip = await JSZip.loadAsync(fs.readFileSync(COLOUR_SRC));
+const source = fs.readFileSync(COLOUR_SRC);
+// Keep the colour original byte-for-byte.
+fs.writeFileSync(COLOUR_OUT, source);
+const zip = await JSZip.loadAsync(source);
 for (const name of Object.keys(zip.files)) {
   if (!/^word\/.*\.xml$/.test(name)) continue;
   let xml = await zip.files[name]!.async('string');
@@ -22,7 +25,6 @@ for (const name of Object.keys(zip.files)) {
     .replace(/w:fill="[0-9A-Fa-f]{6}"/g, 'w:fill="FFFFFF"');
   zip.file(name, xml);
 }
-fs.writeFileSync(COLOUR_OUT, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
 fs.writeFileSync(BW_OUT, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
 
 const bw = await JSZip.loadAsync(fs.readFileSync(BW_OUT));
