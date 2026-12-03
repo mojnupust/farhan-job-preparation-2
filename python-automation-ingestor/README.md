@@ -28,10 +28,10 @@ python main.py sync-all --db
 
 **Stopped 8 Nov 2026 (resume from here):** ~1 hour run, then closed. Subjects **32** (ফ্রি সাপ্তাহিক মডেল টেস্ট) and **44** (ডেইলি কুইজ) finished. **14** (১৪০ দিনে ৫২তম বিসিএস) was in progress. Next `sync-all --db` will skip 32/44 quickly, continue 14, then 16, 47, 34, …
 
-| Store | Counts |
-| --- | --- |
+| Store                                | Counts                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
 | Postgres (`farhan-mcq-fresh_sync`) | 13 categories, 82 sub-categories, **1647** question sets, **114062** questions |
-| Local state (`data/state.db`) | 1648 exams, 1626 pushed, 27 subjects listed of 83 in catalog |
+| Local state (`data/state.db`)      | 1648 exams, 1626 pushed, 27 subjects listed of 83 in catalog                               |
 
 **While it runs:** `python _sync_status.py` (safe during sync). A subject is done when you see `seen=... skipped=... fetched=... pushed=...`. Full catalog ends with `TOTAL seen=...`.
 
